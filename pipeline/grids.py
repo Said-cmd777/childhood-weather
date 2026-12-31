@@ -1,0 +1,62 @@
+"""Step 1. ERA5 seasons from the public WeatherBench 2 bucket (no account needed). Streams several GB, keeps ~115 MB.
+  python3 grids.py coarse   1.5 degree, every year 1960-2022: how each season changed
+  python3 grids.py fine     0.25 degree, 2013-2022: what the weather is like now
+Needs numpy, numcodecs."""
+import json, sys, time, urllib.request, datetime as dt
+from concurrent.futures import ThreadPoolExecutor
+import numpy as np
+from numcodecs import get_codec
+B = "https://storage.googleapis.com/weatherbench2/datasets/"
+COARSE = B + "era5_daily/1959-2023_01_10-1h-240x121_equiangular_with_poles_conservative.zarr/"
+FINE = B + "era5_weekly/1959-2023_01_10-full_37-1h-0p25deg-chunk-1-s2s.zarr/"  # 7-day windows, one starting each day
+VARS = ["2m_temperature_max", "2m_temperature_min", "total_precipitation_24hr"]
+
+def raw(url):
+    for k in range(5):
+        try: return urllib.request.urlopen(url, timeout=60).read()
+        except Exception:
+            if k == 4: raise
+            time.sleep(2 ** k)
+
+META = {}
+def chunk(root, var, idx):
+    m = META.get((root, var)) or META.setdefault((root, var), json.loads(raw(f"{root}{var}/.zarray")))
+    a = np.frombuffer(get_codec(m["compressor"]).decode(raw(f"{root}{var}/{idx}")), m["dtype"])
+    return a.reshape(m["chunks"])
+
+def season(d):  # Dec counts towards the next year's winter; 0 = Dec-Feb ... 3 = Sep-Nov
+    return d.year + (d.month == 12), (d.month % 12) // 3
+
+def coarse():
+    n0 = dt.date(1959, 1, 1); N = 23386
+    out = np.zeros((63, 4, 3, 240, 121)); cnt = np.zeros((63, 4))
+    days = [season(n0 + dt.timedelta(i)) for i in range(N)]
+    for y, s in days:
+        if 1960 <= y <= 2022: cnt[y - 1960, s] += 1
+    def job(a):
+        v, c = a; x = chunk(COARSE, VARS[v], f"{c}.0.0"); r = {}
+        for j in range(min(48, N - c * 48)):
+            y, s = days[c * 48 + j]
+            if 1960 <= y <= 2022: r[y, s] = r.get((y, s), 0) + x[j].astype("f8")
+        return v, r
+    with ThreadPoolExecutor(16) as ex:
+        for v, r in ex.map(job, [(v, c) for v in range(3) for c in range((N + 47) // 48)]):
+            for (y, s), a in r.items(): out[y - 1960, s, v] += a
+    np.savez_compressed("cache/coarse.npz", x=(out / cnt[:, :, None, None, None]).astype("f4"),
+        lat=np.frombuffer(get_codec(json.loads(raw(COARSE+"latitude/.zarray"))["compressor"]).decode(raw(COARSE+"latitude/0")), "f8"))
+
+def fine():
+    n0 = dt.date(1958, 12, 26); a = dt.date(2012, 12, 1); b = dt.date(2022, 11, 30)
+    steps = [a + dt.timedelta(7 * i) for i in range((b - a).days // 7 + 1)]
+    out = np.zeros((4, 3, 721, 1440)); cnt = np.zeros(4)
+    for d in steps: cnt[season(d + dt.timedelta(3))[1]] += 1
+    def job(t):
+        v, d = t; return v, season(d + dt.timedelta(3))[1], chunk(FINE, VARS[v], f"{(d - n0).days}.0.0")[0]
+    todo = [(v, d) for v in range(3) for d in steps]
+    with ThreadPoolExecutor(12) as ex:
+        for i in range(0, len(todo), 48):
+            for v, s, x in ex.map(job, todo[i:i + 48]): out[s, v] += x
+    np.savez_compressed("cache/fine.npz", x=(out / cnt[:, None, None, None]).astype("f4"))
+
+if __name__ == "__main__":
+    t = time.time(); {"coarse": coarse, "fine": fine}[sys.argv[1]](); print(sys.argv[1], round(time.time() - t), "s")

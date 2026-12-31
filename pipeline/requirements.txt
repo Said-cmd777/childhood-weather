@@ -1,0 +1,4 @@
+numpy
+numcodecs
+pyarrow
+pillow
