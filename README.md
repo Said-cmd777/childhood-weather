@@ -61,11 +61,11 @@ python3 grids.py coarse && python3 grids.py fine && python3 cities.py && python3
 python3 land.py package/land-50m.json && python3 validate.py
 ```
 
-`node pipeline/check_path.mjs`, from the project root, runs the page's own matching code on 240 towns.
+`node pipeline/check_path.mjs`, from the project root, runs the page's own matching code on 240 towns. `node pipeline/check_search.mjs` checks that common spellings find their town.
 
 ## The code
 
-Plain JavaScript modules, no build step: `climate.js` matches, `map.js` draws the journey, `scene.js` the window, `film.js` the video. To add a language, copy one block in `site/js/text.js`.
+Plain JavaScript modules, no build step: `climate.js` matches, `search.js` finds towns, `map.js` draws the journey, `scene.js` the window, `film.js` the video. To add a language, copy one block in `site/js/text.js`.
 
 ## Licences
 

@@ -15,7 +15,7 @@ export const T = {
       ['How sure it is', 'Think of an area, not one exact town. When we rebuilt childhoods from only odd or only even years, 76% of answers landed within 150 km of each other, and half of the leaving dates within five years. With no climate change to find, it still moved 14% of towns; for children of the 1970s it moves 88%.'],
       ['What it leaves out', '“Today” means 2013 to 2022. Wind, humidity and snow are not compared. Very local weather, such as a sea breeze or a city’s own heat, is smoothed over.']],
     src: 'Weather: ERA5 reanalysis, contains modified Copernicus Climate Change Service information, through WeatherBench 2. Neither the European Commission nor ECMWF is responsible for any use of it. Towns: © OpenStreetMap contributors, Overture Maps Foundation. Heights: Terrain Tiles on AWS. Coastlines: Natural Earth.',
-    code: 'Code and method on GitHub', nores: 'No town found. Try another spelling, or a larger town nearby.', err: 'The weather data did not load. Check your connection and reload the page.',
+    code: 'Code and method on GitHub', nores: 'No town found. We cover towns of 20,000 people or more: try the nearest larger one.', err: 'The weather data did not load. Check your connection and reload the page.',
     say1: (h, y) => `I grew up in ${h}, born in ${y}.`, say2: d => `My childhood weather now lives in ${d}.`, say2stay: () => `My childhood weather still lives there.`, aria: (h, d) => `Map with an arrow from ${h} to ${d}`, ariawin: 'Animated landscape showing the seasons'
   },
   ar: {
@@ -33,7 +33,7 @@ export const T = {
       ['ما مدى الثقة؟', 'فكّر في منطقة لا في بلدة بعينها. حين أعدنا بناء الطفولة من السنوات الفردية وحدها ثم الزوجية وحدها، وقعت 76% من الإجابات ضمن 150 كم من بعضها، ونصف مواعيد المغادرة ضمن خمس سنوات. وفي اختبار بلا أي تغيّر مناخي نقلت الطريقة 14% من البلدات خطأً، أما طقس السبعينيات فتنقله في 88% منها.'],
       ['ما الذي لا نحسبه', '«اليوم» هنا يعني 2013 إلى 2022. لا نقارن الرياح والرطوبة والثلج. والطقس شديد المحلية، كنسيم البحر أو حرارة المدينة نفسها، يظهر مخففاً.']],
     src: 'الطقس: إعادة التحليل ERA5، وتتضمن معلومات معدّلة من خدمة كوبرنيكوس لتغير المناخ عبر WeatherBench 2، ولا تتحمل المفوضية الأوروبية ولا ECMWF مسؤولية استخدامها. البلدات: © المساهمون في OpenStreetMap ومؤسسة Overture Maps. الارتفاعات: Terrain Tiles على AWS. السواحل: Natural Earth.',
-    code: 'الشيفرة والطريقة على GitHub', nores: 'لم نجد هذه البلدة. جرّب كتابتها بالحروف اللاتينية، أو اختر مدينة أكبر قريبة.', err: 'لم تُحمّل بيانات الطقس. تحقق من الاتصال ثم أعد تحميل الصفحة.',
+    code: 'الشيفرة والطريقة على GitHub', nores: 'لم نجد هذه البلدة. نغطي البلدات التي يسكنها 20 ألف نسمة أو أكثر، فجرّب أقرب مدينة أكبر.', err: 'لم تُحمّل بيانات الطقس. تحقق من الاتصال ثم أعد تحميل الصفحة.',
     say1: (h, y) => `نشأتُ في ${h}، مواليد ${y}.`, say2: d => `طقس طفولتي يعيش اليوم في ${d}.`, say2stay: () => `طقس طفولتي ما زال يعيش هناك.`, aria: (h, d) => `خريطة عليها سهم من ${h} إلى ${d}`, ariawin: 'منظر طبيعي متحرك يعرض الفصول'
   },
   fr: {
@@ -51,7 +51,7 @@ export const T = {
       ['Quelle fiabilité ?', 'Pensez à une région, pas à une ville précise. En reconstruisant les enfances avec les seules années impaires, puis paires, 76 % des réponses tombent à moins de 150 km l’une de l’autre, et la moitié des dates de départ à moins de cinq ans. Sans aucun changement climatique, la méthode déplace encore 14 % des villes ; pour les enfants des années 1970, 88 %.'],
       ['Ce qui n’est pas compté', '« Aujourd’hui » signifie 2013 à 2022. Le vent, l’humidité et la neige ne sont pas comparés. Les effets très locaux, comme la brise de mer ou la chaleur urbaine, sont lissés.']],
     src: 'Climat : réanalyse ERA5, contient des informations modifiées du service Copernicus sur le changement climatique, via WeatherBench 2. Ni la Commission européenne ni l’ECMWF ne sont responsables de leur utilisation. Villes : © contributeurs OpenStreetMap, Overture Maps Foundation. Altitudes : Terrain Tiles sur AWS. Côtes : Natural Earth.',
-    code: 'Code et méthode sur GitHub', nores: 'Aucune ville trouvée. Essayez une autre orthographe ou une plus grande ville voisine.', err: 'Les données n’ont pas pu être chargées. Vérifiez la connexion et rechargez la page.',
+    code: 'Code et méthode sur GitHub', nores: 'Aucune ville trouvée. Nous couvrons les villes de 20 000 habitants ou plus : essayez la plus proche.', err: 'Les données n’ont pas pu être chargées. Vérifiez la connexion et rechargez la page.',
     say1: (h, y) => `J’ai grandi à ${h}, naissance en ${y}.`, say2: d => `Le climat de mon enfance vit aujourd’hui à ${d}.`, say2stay: () => `Le climat de mon enfance y vit toujours.`, aria: (h, d) => `Carte avec une flèche de ${h} à ${d}`, ariawin: 'Paysage animé montrant les saisons'
   },
   es: {
@@ -69,7 +69,7 @@ export const T = {
       ['Qué tan seguro es', 'Piensa en una zona, no en una ciudad exacta. Al reconstruir infancias solo con años impares o solo con pares, el 76 % de las respuestas quedó a menos de 150 km entre sí, y la mitad de las fechas de partida a menos de cinco años. Sin ningún cambio climático, el método aún mueve el 14 % de las ciudades; para los niños de los años 70, el 88 %.'],
       ['Qué deja fuera', '«Hoy» significa de 2013 a 2022. No se comparan viento, humedad ni nieve. Los efectos muy locales, como la brisa marina o el calor urbano, quedan suavizados.']],
     src: 'Clima: reanálisis ERA5, contiene información modificada del Servicio de Cambio Climático de Copernicus, a través de WeatherBench 2. Ni la Comisión Europea ni el ECMWF son responsables de su uso. Ciudades: © colaboradores de OpenStreetMap, Overture Maps Foundation. Alturas: Terrain Tiles en AWS. Costas: Natural Earth.',
-    code: 'Código y método en GitHub', nores: 'No se encontró la ciudad. Prueba otra grafía o una ciudad mayor cercana.', err: 'No se cargaron los datos. Comprueba la conexión y recarga la página.',
+    code: 'Código y método en GitHub', nores: 'No se encontró la ciudad. Cubrimos ciudades de 20.000 habitantes o más: prueba la más cercana.', err: 'No se cargaron los datos. Comprueba la conexión y recarga la página.',
     say1: (h, y) => `Crecí en ${h}, nací en ${y}.`, say2: d => `El clima de mi infancia vive hoy en ${d}.`, say2stay: () => `El clima de mi infancia sigue viviendo allí.`, aria: (h, d) => `Mapa con una flecha de ${h} a ${d}`, ariawin: 'Paisaje animado con las estaciones'
   }
 };

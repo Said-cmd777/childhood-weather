@@ -2,22 +2,22 @@ import { T } from './text.js';
 import { unpack, weather, mean, match, path, lat, lon, LAST } from './climate.js';
 import * as M from './map.js';
 import { landscape, moment } from './scene.js';
+import { norm, index, find } from './search.js';
 import { still, length, record, wrap } from './film.js';
 
 const $ = id => document.getElementById(id), t = () => T[lang], rtl = () => lang === 'ar', calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HOME = 'https://said-cmd777.github.io/childhood-weather/', esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 let lang = 'en'; try { lang = localStorage.lang; } catch {}
 if (!T[lang]) lang = (navigator.languages || [navigator.language || 'en']).map(l => l.slice(0, 2)).find(l => T[l]) || 'en';
-let D, keys, home = -1, year = 1970, m = null, film = null, ms = 0, playing = false, world = false, cam = null, from = null, camAt = 0, job = 0, prev = 0;
+let D, K, home = -1, year = 1970, m = null, film = null, ms = 0, playing = false, world = false, cam = null, from = null, camAt = 0, job = 0, prev = 0;
 
 /* ---------- data ---------- */
-const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0655\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/['’`ʻ-]/g, ' ').replace(/\s+/g, ' ').trim();
 async function load() {
   const land = fetch('land.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }), r = await fetch('data.json'); if (!r.ok) throw Error(r.status);
   const rd = r.body.getReader(), parts = []; let n = 0;
   for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; $('dawn').style.setProperty('--p', Math.min(1, n / 6.72e6)); }
   const d = unpack(JSON.parse(await new Blob(parts).text())); M.setLand(await land);
-  d.my = Float32Array.from(d.lat, v => M.merc(v / 100)); keys = d.towns.map(w => [norm(w[0]), norm(w[1]), norm(w[2])]); D = d;
+  d.my = Float32Array.from(d.lat, v => M.merc(v / 100)); K = index(d.towns); D = d;
 }
 const name = i => (rtl() && D.towns[i][1]) || D.towns[i][0];
 const country = i => { const c = D.towns[i][3]; if (!c || /^X/.test(c) && c !== 'XK') return ''; try { return new Intl.DisplayNames([lang], { type: 'region' }).of(c); } catch { return c; } };
@@ -78,7 +78,7 @@ function chrome() {
 }
 
 /* ---------- choosing ---------- */
-const slug = i => { const s = keys[i][0].replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return s ? `${s}-${(D.towns[i][3] || 'xx').toLowerCase()}` : ''; };
+const slug = i => { const s = norm(D.towns[i][0]).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return s ? `${s}-${(D.towns[i][3] || 'xx').toLowerCase()}` : ''; };
 async function go(i) {
   const moved = i !== home; home = i; m = match(D, i, year); $('town').value = full(home); playing = false;
   const s = slug(home); if (s) try { history.replaceState(null, '', `#${s}-${year}`); } catch {}
@@ -94,11 +94,6 @@ function fromHash() {
   year = y; $('year').value = y; go(i); return true;
 }
 let hits = [], sel = 0;
-function find(q) {
-  q = norm(q); if (!q) return []; const a = [], b = [];
-  for (let i = 0; i < D.n && a.length < 8; i++) { const k = keys[i]; if (k.some(s => s.startsWith(q))) a.push(i); else if (b.length < 8 && k.some(s => s.includes(' ' + q))) b.push(i); }
-  return a.concat(b).slice(0, 8);
-}
 function show() {
   const l = $('list'), open = document.activeElement === $('town') && $('town').value.trim() !== '' && hits !== null; l.hidden = !open; $('town').setAttribute('aria-expanded', open);
   if (!open) return $('town').removeAttribute('aria-activedescendant');
@@ -106,7 +101,7 @@ function show() {
   hits.length ? $('town').setAttribute('aria-activedescendant', 'o' + sel) : $('town').removeAttribute('aria-activedescendant');
 }
 const choose = n => { if (hits && hits[n] != null) { const i = hits[n]; hits = null; $('list').hidden = true; $('town').setAttribute('aria-expanded', false); go(i); $('town').blur(); } };
-$('town').addEventListener('input', () => { if (!D) return; hits = find($('town').value); sel = 0; show(); });
+$('town').addEventListener('input', () => { if (!D) return; hits = find(K, $('town').value); sel = 0; show(); });
 $('town').addEventListener('focus', () => $('town').select());
 $('town').addEventListener('blur', () => { $('list').hidden = true; $('town').setAttribute('aria-expanded', false); if (home >= 0) $('town').value = full(home); });
 $('town').addEventListener('keydown', e => {
