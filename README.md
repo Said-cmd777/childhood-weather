@@ -2,6 +2,8 @@
 
 **Pick where and when you grew up. See the town that has that weather today.**
 
+### [Try it with your own town](https://said-cmd777.github.io/childhood-weather/) · [جرّبها مع مدينتك](https://said-cmd777.github.io/childhood-weather/#baghdad-iq-1970)
+
 ![A map with an arrow from Toulouse to Millau, headed: Your childhood weather now lives in Millau, France](docs/en.png)
 
 Grow up in Toulouse in the late 1970s, and your childhood weather now lives in Millau, 143 km away and 230 m higher up. Grow up in Baghdad, and it lives in Samarra.
@@ -18,7 +20,7 @@ Climate-twin maps usually look forward, to 2080. This one looks back, at your ow
 cd site && python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000>. To publish, serve the `site` folder from any static host.
+Then open <http://localhost:8000>. Every push to `main` that changes `site` is published to GitHub Pages; any other static host works too.
 
 ## How it works
 
