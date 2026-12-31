@@ -4,7 +4,7 @@ en=np.array([r[0] for r in L]);pop=np.array([r[4] for r in L]);W=feat(now)
 def km(i,j):
     a,b=np.radians(lat[i]),np.radians(lat[j]);dl=np.radians(lon[i]-lon[j]);return 12742*np.arcsin(np.sqrt(np.clip(np.sin((a-b)/2)**2+np.cos(a)*np.cos(b)*np.sin(dl/2)**2,0,1)))
 al=np.arange(len(L))
-def match(f,i,W=W):                                         # same rule as site/app.js
+def match(f,i,W=W):                                         # same rule as site/js/climate.js
     d=np.sqrt((((W-f[i])/SD[i])**2).mean(1));k=km(i,al);far=(k>20)|(al==i);m=d[far].min();lim=max(m*1.25,.35)
     if d[i]<=lim:return d,m,al[:0],i,0.
     g=np.where((d<=lim)&far)[0];return d,m,g,g[np.argmin(k[g])],k[g].min()
