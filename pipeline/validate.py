@@ -1,6 +1,6 @@
 import numpy as np
 from build import *
-en=np.array([r[0] for r in L]);pop=np.array([r[4] for r in L]);W=feat(now)
+en=np.array([r[0] for r in L]);pop=np.array([r[4] for r in L]);W=feat(past(N))
 def km(i,j):
     a,b=np.radians(lat[i]),np.radians(lat[j]);dl=np.radians(lon[i]-lon[j]);return 12742*np.arcsin(np.sqrt(np.clip(np.sin((a-b)/2)**2+np.cos(a)*np.cos(b)*np.sin(dl/2)**2,0,1)))
 al=np.arange(len(L))

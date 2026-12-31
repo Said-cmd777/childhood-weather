@@ -19,7 +19,7 @@ export function still(cx, W, H, f, t, o) {
   cx.fillStyle = C.deep; cx.fillRect(0, 0, W, top); 
   if (end < 1) { cx.globalAlpha = 1 - clamp(end * 3);
     if (t < IN) { text(o.say1, 62 * S, 62 * S, 800, '#ffffff', 3); }
-    else { cx.fillStyle = C.sun; cx.textAlign = o.rtl ? 'right' : 'left'; cx.textBaseline = 'alphabetic'; cx.font = `800 ${168 * S}px ${FONT}`; cx.fillText(Math.round(f.year(ms) + 5), X, 208 * S); text(o.than(f.year(ms)), 236 * S, 30 * S, 600, '#ffffff', 1); }
+    else { cx.fillStyle = C.sun; cx.textAlign = o.rtl ? 'right' : 'left'; cx.textBaseline = 'alphabetic'; const y = String(o.stamp(f.year(ms))); cx.direction = o.rtl ? 'rtl' : 'ltr'; const word = !/^\d/.test(y); wrap(cx, y, W - 2 * m, (word ? 112 : 168) * S, 800, 1); cx.fillText(y, X, (word ? 176 : 208) * S); text(o.than(f.year(ms)), 236 * S, 30 * S, 600, '#ffffff', 1); }
     cx.globalAlpha = 1; }
   if (end > 0) { const e = ease(end); cx.save(); cx.beginPath(); cx.rect(o.rtl ? W * (1 - e) : 0, 0, W * e, top); cx.clip(); cx.fillStyle = C.sun; cx.fillRect(0, 0, W, top); text(o.say1, 44 * S, 30 * S, 600, C.deep, 1); text(o.say2, 96 * S, 58 * S, 800, C.deep, 3); cx.restore(); }
   cx.fillStyle = C.deep; cx.fillRect(0, H - foot, W, foot); cx.fillStyle = '#fff'; cx.textBaseline = 'middle'; cx.textAlign = 'center'; cx.direction = 'ltr'; cx.font = `600 ${25 * S}px ${FONT}`; cx.fillText(o.url, W / 2, H - foot / 2);

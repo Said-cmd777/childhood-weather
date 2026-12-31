@@ -6,7 +6,7 @@
 
 ![A sun carries New York's 1970s weather across the map, year by year, to Cleveland](docs/demo.gif)
 
-Grow up in New York in the late 1970s, and your childhood weather now lives in Cleveland, Ohio. Grow up in Baghdad, and it lives in Samarra.
+Grow up in New York in the late 1970s, and your childhood weather now lives in Cleveland, Ohio. Grow up in Baghdad, and it lives in Hit, up the Euphrates.
 
 Climate-twin maps usually look forward, to 2080. This one looks back, at your own years. 27,000 towns, in English, Arabic, French and Spanish, with no server and no tracking.
 
@@ -19,9 +19,9 @@ Climate-twin maps usually look forward, to 2080. This one looks back, at your ow
 
 ![A house in the rain, drawn from winter averages](docs/window.png)
 
-**بالعربية:** اختر أين ومتى نشأت، وشاهد البلدة التي تعيش اليوم الطقس الذي عرفته صغيراً. من نشأ في بغداد أواخر السبعينيات، فإن طقس طفولته اليوم في سامراء.
+**بالعربية:** اختر أين ومتى نشأت، وشاهد البلدة التي تعيش اليوم الطقس الذي عرفته صغيراً. من نشأ في بغداد أواخر السبعينيات، فإن طقس طفولته اليوم في هيت.
 
-![خريطة عليها سهم من بغداد إلى سامراء](docs/ar.png)
+![خريطة عليها سهم من بغداد إلى هيت](docs/ar.png)
 
 ## Run it
 
@@ -33,8 +33,8 @@ Then open <http://localhost:8000>. Every push to `main` that changes `site` is p
 
 ## How it works
 
-1. **Now:** average highs, lows and rain per season, 2013 to 2022, from ERA5 at 0.25°, corrected for each town's height.
-2. **Then:** the same, plus how much the surrounding region changed since the years you were 5 to 14 (ERA5 at 1.5°, daily since 1959).
+1. **Now:** average highs, lows and rain per season, 2016 to 2025, from ERA5 at 0.25° (2013 to 2022, moved on by the change since), corrected for each town's height.
+2. **Then:** the same, plus how much the surrounding region changed since the years you were 5 to 14 (ERA5 at 1.5°, 1950 to 2025). Birth years run from 1945 to now.
 3. **Match:** the difference is measured in units of the town's own year-to-year swings. Among towns within 25% of the best match, the nearest one more than 20 km away wins. If home itself still qualifies, the weather has not moved.
 4. **The way there:** the same match is repeated for every year in between, using ten-year averages. Each stop is a town that matched at that time, chosen to keep the route short.
 
@@ -42,22 +42,25 @@ Then open <http://localhost:8000>. Every push to `main` that changes `site` is p
 
 | Check | Result |
 |---|---|
-| Warming since the 1970s against 152 European weather stations | mean error −0.04 °C; typical error 0.18 °C (highs), 0.33 °C (lows) |
-| Same, 101 North American stations | mean error +0.31 °C (highs), −0.09 °C (lows); typical 0.40 and 0.58 °C |
-| Towns whose 1970s weather has moved | 87% |
-| Same test with no climate change (odd against even recent years) | 10% |
-| Answers from odd-only and even-only childhood years within 150 km | 78% |
-| Date the weather left home, odd-only against even-only years (198 towns) | median gap 6 years; 69% within 10 |
+| Warming from the 1950s to today against 204 European weather stations | mean error −0.01 °C; typical error 0.27 °C |
+| Same, 421 North American stations | mean error +0.50 °C; typical 0.61 °C |
+| Warming from the 1970s, 362 European stations | mean error −0.01 °C; typical 0.22 °C |
+| Same, 551 North American stations | mean error +0.44 °C; typical 0.54 °C |
+| Same, 11 stations in Arab countries | mean error −0.16 °C; typical 0.39 °C |
+| Towns whose 1970s weather has moved | 90% |
+| Same test with no climate change (odd against even recent years) | 11% |
+| Answers from odd-only and even-only childhood years within 150 km | 76% (1970s), 70% (1950s) |
+| Date the weather left home, odd-only against even-only years (198 towns) | median gap 6 years; 67% within 10 |
 
-The list holds towns of 20,000 people or more, and every regional capital of any size. The town rows come from a sample of 1,500 towns weighted towards larger ones. Read the answer as an area, not one exact town. The route is softer still: it can wander where many places are nearly alike, and leaving dates are good to about a decade. ERA5 night-time lows run about 1 to 2 °C warm against stations; this mostly cancels, because both sides of the comparison come from ERA5. The station check does not cover Arab countries. Wind, humidity and snow are not compared, and coasts and city heat are smoothed over.
+The list holds towns of 20,000 people or more, and every regional capital of any size. The town rows come from a sample of 1,500 towns weighted towards larger ones. Read the answer as an area, not one exact town. The route is softer still: it can wander where many places are nearly alike, and leaving dates are good to about a decade. ERA5 night-time lows run about 1 to 2 °C warm against stations; this mostly cancels, because both sides of the comparison come from ERA5. Station records are raw, and in the United States changes in observing time are known to hide some warming, so part of that gap may not be ERA5's. ERA5 starts in 1940, but in the 1940s it runs 0.5 to 1 °C too cold in the United States, so the page starts at 1950. Few stations in Arab countries have long enough records. Wind, humidity and snow are not compared, and coasts and city heat are smoothed over.
 
 ## Rebuild the data
 
-Several GB are streamed from public buckets and about 120 MB kept; no account needed.
+Several GB are streamed from public buckets and about 160 MB kept; no account needed.
 
 ```bash
 cd pipeline && pip install -r requirements.txt && npm pack world-atlas@2.0.2 && tar xf world-atlas-2.0.2.tgz
-python3 grids.py coarse && python3 grids.py fine && python3 cities.py && python3 build.py
+python3 grids.py coarse && python3 grids.py long && python3 grids.py fine && python3 cities.py && python3 build.py
 python3 land.py package/land-50m.json && python3 validate.py
 ```
 
@@ -71,6 +74,6 @@ Plain JavaScript modules, no build step: `climate.js` matches, `search.js` finds
 
 Code: MIT. `site/data.json` is not covered by it:
 
-- Weather: contains modified Copernicus Climate Change Service information (ERA5), via [WeatherBench 2](https://github.com/google-research/weatherbench2). Neither the European Commission nor ECMWF is responsible for any use of it.
+- Weather: contains modified Copernicus Climate Change Service information (ERA5), via [WeatherBench 2](https://github.com/google-research/weatherbench2) and [ARCO ERA5](https://github.com/google-research/arco-era5). Neither the European Commission nor ECMWF is responsible for any use of it.
 - Towns: © OpenStreetMap contributors, Overture Maps Foundation, under [ODbL](https://opendatacommons.org/licenses/odbl/).
 - Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/). Coastlines: Natural Earth, public domain.

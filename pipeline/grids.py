@@ -1,8 +1,10 @@
 """Step 1. ERA5 seasons from the public WeatherBench 2 bucket (no account needed). Streams several GB, keeps ~115 MB.
   python3 grids.py coarse   1.5 degree, every year 1960-2022: how each season changed
+  python3 grids.py long     1.5 degree, 1950-1959 and 2023-2025 from ARCO ERA5, every third day, plus six years of overlap
+                            (not 1940-1949: there ERA5 runs 0.5 to 1 C too cold in the United States against stations)
   python3 grids.py fine     0.25 degree, 2013-2022: what the weather is like now
 Needs numpy, numcodecs."""
-import json, sys, time, urllib.request, datetime as dt
+import json, os, sys, time, urllib.request, datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from numcodecs import get_codec
@@ -58,5 +60,35 @@ def fine():
             for v, s, x in ex.map(job, todo[i:i + 48]): out[s, v] += x
     np.savez_compressed("cache/fine.npz", x=(out / cnt[:, None, None, None]).astype("f4"))
 
+ARCO = "https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3/"
+OVERLAP = [1960, 1961, 1962, 2020, 2021, 2022]             # also in the coarse file, to line the two up
+LONG = list(range(1950, 1960)) + [2023, 2024, 2025] + OVERLAP
+
+def to_coarse(a):                                          # 0.25 degree, north first -> lon, lat (south first) at 1.5 degree
+    a = np.roll(a, 2, 1).reshape(721, 240, 6)[:, :, :5].mean(2)
+    a = np.pad(a, ((2, 3), (0, 0)), "edge").reshape(121, 6, 240)[:, :5].mean(1)
+    return a[::-1].T
+
+def one_year(y):                                           # season means of highest and lowest of 4 hours, and of rain in 8 hours
+    if os.path.exists(f"cache/long/{y}.npy"): return
+    out = np.zeros((4, 3, 240, 121)); n = np.zeros(4)
+    def job(i):
+        d = dt.date(1900, 1, 1) + dt.timedelta(i); h = i * 24
+        t = np.stack([to_coarse(chunk(ARCO, "2m_temperature", f"{h + k}.0.0")[0]) for k in (0, 6, 12, 18)])
+        r = np.mean([to_coarse(chunk(ARCO, "total_precipitation", f"{h + k}.0.0")[0]) for k in range(1, 24, 3)], 0) * 24
+        return season(d)[1], np.stack([t.max(0), t.min(0), r])
+    a, b = (dt.date(y - 1, 12, 1) - dt.date(1900, 1, 1)).days, (dt.date(y, 12, 1) - dt.date(1900, 1, 1)).days
+    days = [i for i in range(a, b) if i % 3 == 0]
+    for v in ("2m_temperature", "total_precipitation"): META[ARCO, v] = json.loads(raw(f"{ARCO}{v}/.zarray"))
+    with ThreadPoolExecutor(20) as ex:
+        for s, v in ex.map(job, days): out[s] += v; n[s] += 1
+    np.save(f"cache/long/{y}.npy", (out / n[:, None, None, None]).astype("f4"))
+
+def long():
+    from multiprocessing import Pool
+    os.makedirs("cache/long", exist_ok=True); Y = [int(v) for v in sys.argv[2:]] or LONG
+    with Pool(4) as p:
+        for _ in p.imap_unordered(one_year, Y, chunksize=1): pass
+
 if __name__ == "__main__":
-    t = time.time(); {"coarse": coarse, "fine": fine}[sys.argv[1]](); print(sys.argv[1], round(time.time() - t), "s")
+    t = time.time(); {"coarse": coarse, "fine": fine, "long": long}[sys.argv[1]](); print(sys.argv[1], round(time.time() - t), "s")

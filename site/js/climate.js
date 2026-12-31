@@ -1,5 +1,5 @@
 // The data and the matching. No page code here, so it also runs in Node (see pipeline/check_path.mjs).
-export const LAST = 2013;                       // "today" is the ten years that start here
+export const LAST = 2016, FIRST_BORN = 1945;                      // "today" is the ten years that start here
 const rad = Math.PI / 180;
 const un = (s, A) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new A(u.buffer); };
 
@@ -77,7 +77,7 @@ function between(D, home, cur, f) {
   return b;
 }
 export function* path(D, m) {
-  const first = m.born + 5, years = [], stops = []; let cur = m.best;
+  const first = Math.min(m.born + 5, LAST), years = [], stops = []; let cur = m.best;
   for (let y = LAST; y >= first; y--) {
     const f = y === LAST ? m : field(D, m.home, m.then, y), shade = new Uint8Array(D.n);
     for (let j = 0; j < D.n; j++) { const q = f.d[j] / f.limit; shade[j] = q <= 1 ? 255 : q >= 2.4 ? 0 : 230 * (2.4 - q) / 1.4; }

@@ -75,3 +75,5 @@ dialog :is(canvas,img,video){display:block;margin:auto;max-width:100%;max-height
   .lane{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:2px 12px;padding-block:12px}.way{grid-column:1/-1;grid-row:2}.to{text-align:end;font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.sky{display:none}}
+#play:disabled,#time:disabled{opacity:.4;cursor:default}
+#now.word{font-size:clamp(40px,5.6vw,76px);line-height:1.5}
