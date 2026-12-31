@@ -1,5 +1,5 @@
 // "A year outside your window": a landscape drawn from four seasonal averages.
-import { sunShape, C } from './map.js';
+import { sunShape, C } from './map.js'; // the plain view, for today; the childhood view is in crayon.js
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 function ramp(stops, v) { // [[value, '#rrggbb'], ...]

@@ -11,13 +11,14 @@ Grow up in New York in the late 1970s, and your childhood weather now lives in C
 Climate-twin maps usually look forward, to 2080. This one looks back, at your own years. 27,000 towns, in English, Arabic, French and Spanish, with no server and no tracking.
 
 - **Watch it leave.** Play or drag through the years. Every town lights up when its weather matches your childhood.
-- **Look out of the window.** A drawn landscape runs through the seasons, with rain and sky set by the real averages.
+- **See it as you would have drawn it.** Your childhood appears in wax crayon, stroke by stroke, with the rain, snow and sun set by the real averages. Today is drawn plainly.
+- **Add a memory.** Write one line about that weather in your own words. It goes on your card and into your video, and stays on your device until you share it.
 - **Compare generations.** Five childhoods in the same town, side by side.
 - **Share it.** Your browser records a 9:16 video or draws a picture. Nothing is uploaded.
 
 ![The page: a headline on a blue sky beside a map with a timeline](docs/en.png)
 
-![A house in the rain, drawn from winter averages](docs/window.png)
+![A child's crayon drawing of a snowy winter: a house, a tree, a snowman, and a small figure marked me](docs/window.png)
 
 **بالعربية:** اختر أين ومتى نشأت، وشاهد البلدة التي تعيش اليوم الطقس الذي عرفته صغيراً. من نشأ في بغداد أواخر السبعينيات، فإن طقس طفولته اليوم في هيت.
 
@@ -68,7 +69,7 @@ python3 land.py package/land-50m.json && python3 validate.py
 
 ## The code
 
-Plain JavaScript modules, no build step: `climate.js` matches, `search.js` finds towns, `map.js` draws the journey, `scene.js` the window, `film.js` the video. To add a language, copy one block in `site/js/text.js`.
+Plain JavaScript modules, no build step: `climate.js` matches, `search.js` finds towns, `map.js` draws the journey, `crayon.js` the childhood drawing, `scene.js` today's window, `film.js` the video. To add a language, copy one block in `site/js/text.js`.
 
 ## Licences
 

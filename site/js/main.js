@@ -2,8 +2,9 @@ import { T } from './text.js';
 import { unpack, weather, mean, match, path, lat, lon, LAST, FIRST_BORN } from './climate.js';
 import * as M from './map.js';
 import { landscape, moment } from './scene.js';
+import { drawing, HAND } from './crayon.js';
 import { norm, index, find } from './search.js';
-import { still, length, record, wrap } from './film.js';
+import { sheet, length, record } from './film.js';
 
 const $ = id => document.getElementById(id), t = () => T[lang], rtl = () => lang === 'ar', calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HOME = 'https://said-cmd777.github.io/childhood-weather/', esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -64,8 +65,10 @@ function words() {
   const V = views(); if (which >= V.length) which = 0; $('pick').innerHTML = V.map((v, i) => `<button type="button" id="v${i}" aria-pressed="${i === which}"><i style="background:${v[1]}"></i>${esc(v[2])}</button>`).join('');
   const all = V.flatMap(r => r[0].flatMap(s => [s[0], s[1]])), lo = Math.min(...all) - 1, hi = Math.max(...all) + 1, pc = v => (v - lo) / (hi - lo) * 100;
   $('sea').innerHTML = L.sea.map((n, s) => `<div><h4>${n}</h4>${V.map(r => { const [x, y, mm] = r[0][s]; return `<div class="row"><div class="trk"><i style="left:${pc(y)}%;width:${pc(x) - pc(y)}%;background:${r[1]}"></i></div><span dir="ltr">${Math.round(y)}° – ${Math.round(x)}°</span><span>${Math.round(mm)} ${L.mm}</span></div>`; }).join('')}</div>`).join('');
-  $('fiveh').textContent = L.five(h);
+  $('fiveh').textContent = L.five(h); const c = change(), r = (v, w) => Math.round(v) === Math.round(w) ? v.toFixed(1) : Math.round(v); $('felt').hidden = !c; if (c) $('felt').textContent = L.felt(L[c.k ? 'nights' : 'days'][c.s], r(c.a, c.b), r(c.b, c.a)); baseAt = 0;
 }
+// the days or nights that changed most since that childhood, if any did by enough to feel
+const change = () => { if (fresh()) return null; const w = weather(D, home); let o = null; for (let s = 0; s < 4; s++) for (const k of [0, 1]) { const a = m.then[s][k], b = w[s][k]; if (Math.abs(b - a) >= .8 && (!o || Math.abs(b - a) > Math.abs(o.b - o.a))) o = { s, k, a, b }; } return o; };
 const views = () => { const L = t(), h = name(home), V = fresh() ? [[m.then, M.C.home, L.k3(h)]] : [[m.then, M.C.home, L.k1(h)], [weather(D, home), M.C.deep, L.k3(h)]]; if (!m.stay) V.push([weather(D, m.best), M.C.sun, L.k2(name(m.best))]); return V; };
 const BIRTHS = [1945, 1955, 1965, 1975, 1985];
 function five() {
@@ -75,7 +78,7 @@ function five() {
 const RAYS = Array.from({ length: 24 }, (_, a) => { const r = a % 2 ? 7.6 : 12, g = a / 12 * Math.PI; return (a ? 'L' : 'M') + (Math.cos(g) * r).toFixed(1) + ' ' + (Math.sin(g) * r).toFixed(1); }).join('') + 'Z';
 function chrome() {
   const L = t(), e = document.documentElement; e.lang = lang; e.dir = rtl() ? 'rtl' : 'ltr'; document.title = L.title;
-  document.querySelectorAll('[data-t]').forEach(e => e.textContent = L[e.dataset.t]); $('time').setAttribute('aria-label', L.time); $('play').setAttribute('aria-label', playing ? L.pause : L.play); $('scene').setAttribute('aria-label', L.ariawin);
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = L[e.dataset.t]); $('time').setAttribute('aria-label', L.time); $('mem').placeholder = L.memph; $('play').setAttribute('aria-label', playing ? L.pause : L.play); $('scene').setAttribute('aria-label', L.ariawin);
   $('how').innerHTML = L.how.map(x => `<div><h4>${x[0]}</h4><p>${x[1]}</p></div>`).join('');
 }
 
@@ -124,14 +127,23 @@ $('time').addEventListener('input', () => { if (!film) return; play(false); ms =
 $('lanes').addEventListener('click', e => { const b = e.target.closest('.lane'); if (!b) return; year = +b.dataset.y; $('year').value = year; go(home); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
 
 /* ---------- the window ---------- */
-let which = 0, q0 = 0, seen = false, sprev = 0;
-$('pick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; which = +b.id.slice(1); [...$('pick').children].forEach((c, i) => c.setAttribute('aria-pressed', i === which)); if (calm) season(performance.now()); });
-$('sea').addEventListener('click', e => { const i = [...$('sea').children].indexOf(e.target.closest('#sea>div')); if (i >= 0) { q0 = i; if (calm) season(performance.now()); } });
+let which = 0, q0 = 0, seen = false, sprev = 0, baseAt = 0, skyAt = 0, shown = -1, frame = '', chosen = -1;
+try { $('mem').value = localStorage.memory || ''; } catch {}
+$('mem').addEventListener('input', () => { try { localStorage.memory = $('mem').value; } catch {} });
+$('pick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; which = +b.id.slice(1); baseAt = 0; [...$('pick').children].forEach((c, i) => c.setAttribute('aria-pressed', i === which)); if (calm) season(performance.now()); });
+$('sea').addEventListener('click', e => { const i = [...$('sea').children].indexOf(e.target.closest('#sea>div')); if (i >= 0) { q0 = chosen = i; if (calm) season(performance.now()); } });
 function season(now) {
   const c = $('scene'), r = c.getBoundingClientRect(), q = Math.min(2, devicePixelRatio || 1); if (m && r.width) {
     const W = Math.round(r.width * q), H = Math.round(r.height * q); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
-    if (!calm) q0 = (q0 + clip(now - sprev) / 4200) % 4; sprev = now;
-    const x = c.getContext('2d'); x.setTransform(q, 0, 0, q, 0, 0); const w = landscape(x, r.width, r.height, views()[which][0], q0, calm ? 4000 : now), s = Math.round(q0) % 4;
+    const hand = which === 0; if (!baseAt) { baseAt = skyAt = now; frame = ''; } const base = calm ? 1 : (now - baseAt) / 2800;
+    if (!calm && (!hand || base > 1)) q0 = (q0 + clip(now - sprev) / (hand ? 6500 : 4200)) % 4; sprev = now;
+    const k = Math.round(q0) % 4; if (k !== shown) { shown = k; if (base > 1) skyAt = now; } $('scene').parentNode.classList.toggle('hand', hand);
+    const x = c.getContext('2d'); x.setTransform(q, 0, 0, q, 0, 0); let w; const s = k;
+    if (hand) { // redrawn about ten times a second, like flipping through a drawing book
+      const sky = calm ? 1 : (now - skyAt - (skyAt === baseAt ? 900 : 0)) / 1700, id = [Math.floor(now / 95), W, H].join(); w = { hi: m.then[k][0], lo: m.then[k][1] };
+      if (base < 1 || sky < 1 || id !== frame || calm) { frame = id; drawing(x, r.width, r.height, m.then, k, { ms: calm ? 400 : now, base, sky, rtl: rtl(), me: t().me, still: calm }); }
+    } else w = landscape(x, r.width, r.height, views()[which][0], q0, calm ? 4000 : now);
+   
     $('sname').textContent = t().sea[s]; $('stemp').textContent = `${Math.round(w.lo)}° – ${Math.round(w.hi)}°`; [...$('sea').children].forEach((d, i) => d.classList.toggle('on', i === s));
   }
   if (seen && !calm) requestAnimationFrame(season);
@@ -141,19 +153,21 @@ const eye2 = new IntersectionObserver(es => es.forEach(e => e.target.classList.t
 
 /* ---------- sharing ---------- */
 const says = () => [t().say1(name(home), year), fresh() ? t().say2young() : m.stay ? t().say2stay() : t().say2(full(m.best))];
-const card = () => { const [say1, say2] = says(); return { rtl: rtl(), name, say1, say2, than, stamp, url: HOME.replace(/^https:..|\/$/g, '') }; };
+const card = () => { const [say1, say2] = says(); return { rtl: rtl(), name, say1, say2, than, stamp, me: t().me, mem: $('mem').value.trim(), then: m.then, season: chosen >= 0 ? chosen : change()?.s ?? 2, url: HOME.replace(/^https:..|\/$/g, '') }; };
 $('copy').addEventListener('click', async () => { if (!m) return; const b = $('copy'); try { await navigator.clipboard.writeText(says().join(' ') + '\n' + HOME + location.hash); b.textContent = t().copied; } catch { b.textContent = t().failed; } setTimeout(() => b.textContent = t().copy, 2000); });
 let url = '', stop = null;
 const open = () => { play(false); $('msg').textContent = ''; for (const i of ['reel', 'img', 'vid', 'save', 'share', 'bar']) $(i).hidden = true; $('dlg').showModal(); };
+const fonts = () => Promise.all([document.fonts?.ready, document.fonts?.load(`700 40px ${HAND}`, Object.values(card()).filter(s => typeof s === 'string').join(' ') + name(home) + name(m.best))]).catch(() => {});
+$('card').addEventListener('click', () => $('pic').click());
 $('pic').addEventListener('click', async () => {
-  if (!film) return; await document.fonts?.ready; open(); const c = document.createElement('canvas'), W = 1200, top = 400; c.width = c.height = W; const x = c.getContext('2d');
-  const pad = { l: 0, r: 0, t: top, b: 0 }; M.draw(x, W, W, film, { cam: M.frame(film, W, W - top - 60), ms: film.total, S: 1.65, pad, name, rtl: rtl() });
-  x.fillStyle = M.C.deep; x.fillRect(0, 0, W, top); const X = rtl() ? W - 64 : 64; x.direction = rtl() ? 'rtl' : 'ltr'; x.textAlign = rtl() ? 'right' : 'left'; x.textBaseline = 'alphabetic'; x.fillStyle = '#fff';
-  const f = wrap(x, says().join(' '), W - 128, 62, 800, 3); f.L.forEach((s, i) => x.fillText(s, X, 64 + f.size + i * f.size * 1.32)); x.fillStyle = M.C.sun; x.font = `600 28px ${M.FONT}`; x.fillText(t().title, X, top - 36);
-  $('img').src = c.toDataURL('image/png'); $('img').alt = says().join(' '); $('img').hidden = false; $('msg').textContent = t().savepic;
+  if (!film) return; await fonts(); open(); const c = document.createElement('canvas'), W = 1200, H = 1500, map = 420, k = card(); c.width = W; c.height = H; const x = c.getContext('2d');
+  sheet(x, W, H - map, Infinity, 400, k); // the drawing on top, the map under it
+  x.save(); x.translate(0, H - map); x.beginPath(); x.rect(0, 0, W, map); x.clip(); M.draw(x, W, map, film, { cam: M.frame(film, W * .8, map), ms: film.total, S: 1.7, pad: { b: 44 }, name, rtl: rtl() }); x.restore();
+  x.fillStyle = M.C.deep; x.fillRect(0, H - 48, W, 48); x.fillStyle = '#fff'; x.font = `600 24px ${M.FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'ltr'; x.fillText(k.url, W / 2, H - 23);
+  $('img').src = c.toDataURL('image/png'); $('img').alt = [...says(), k.mem].join(' '); $('img').hidden = false; $('msg').textContent = t().savepic;
 });
 $('video').addEventListener('click', async () => {
-  if (!film) return; await document.fonts?.ready; open(); stop = new AbortController(); const s = stop.signal, c = $('reel'); c.hidden = $('bar').hidden = false; $('msg').textContent = t().recording;
+  if (!film) return; await fonts(); open(); stop = new AbortController(); const s = stop.signal, c = $('reel'); c.hidden = $('bar').hidden = false; $('msg').textContent = t().recording;
   $('bar').style.animation = 'none'; void $('bar').offsetWidth; $('bar').style.animation = `fill ${length(film)}ms linear forwards`;
   try {
     const b = await record(c, film, card(), s); if (s.aborted) return; const file = new File([b], `childhood-weather-${year}.${b.type.includes('mp4') ? 'mp4' : 'webm'}`, { type: b.type }); URL.revokeObjectURL(url); url = URL.createObjectURL(b);

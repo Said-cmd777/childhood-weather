@@ -1,5 +1,6 @@
 // The journey on the map. Everything is a function of one clock, so the page, the scrubber and the video draw the same film.
 import { lat, lon, LAST } from './climate.js';
+import { crayon, sun, HAND } from './crayon.js';
 export const C = { sky: '#6cc3ee', shoal: '#8fd3f4', land: '#f6fbfd', deep: '#0c2a4d', sun: '#ffd21f', home: '#d93a24' };
 export const FONT = 'Alexandria,"Segoe UI",Tahoma,sans-serif';
 const rad = Math.PI / 180, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -74,20 +75,19 @@ export function draw(cx, W, H, f, o) {
   // the trail and the sun
   const P = f.stops.map(s => [X(s.at[0]), Y(s.at[1])]), { leg, p, since } = f.sun(ms), R = 21 * S;
   const on = (i, u) => { const [a, b] = P[i - 1], [c, d] = P[i], q = [(a + c) / 2 + (d - b) * .22, (b + d) / 2 - (c - a) * .22], v = 1 - u; return [v * v * a + 2 * u * v * q[0] + u * u * c, v * v * b + 2 * u * v * q[1] + u * u * d]; };
-  cx.strokeStyle = C.deep; cx.lineWidth = 4 * S; cx.lineCap = 'round'; cx.setLineDash([.1, 10 * S]);
-  for (let i = 1; i <= leg; i++) { cx.beginPath(); cx.moveTo(...P[i - 1]); const e = i === leg ? p : 1; for (let u = .03; u < e; u += .03) cx.lineTo(...on(i, u)); cx.lineTo(...on(i, e)); cx.stroke(); }
-  cx.setLineDash([]);
+  const c = crayon(cx, S, o.turn == null && ms >= f.total ? 0 : Math.floor(ms / 190) % 3); // the way there is drawn by hand
+  for (let i = 1; i <= leg; i++) { const e = i === leg ? p : 1, Q = [P[i - 1]]; for (let u = .05; u < e; u += .05) Q.push(on(i, u)); Q.push(on(i, e)); c.line(Q, C.home, 5.5, 1.6); }
   for (let i = 1; i < leg; i++) { cx.beginPath(); cx.arc(...P[i], 5.5 * S, 0, 7); cx.fillStyle = C.sun; cx.lineWidth = 2.5 * S; cx.fill(); cx.stroke(); }
   const [sx, sy] = leg ? on(leg, p) : P[0], lift = leg && p < 1 ? Math.sin(Math.PI * p) : 0, pop = since < 500 ? Math.sin(since / 500 * Math.PI) * .22 : 0, born = clamp(ms / 450 + (ms < 0 ? 0 : .001));
   if (since < 900) { const u = since / 900; cx.beginPath(); cx.arc(sx, sy, R * (1.2 + u * 3.4), 0, 7); cx.strokeStyle = C.sun; cx.globalAlpha = 1 - u; cx.lineWidth = 9 * S * (1 - u) + 1; cx.stroke(); cx.globalAlpha = 1; }
   if (lift > .02) { cx.beginPath(); cx.ellipse(sx, sy + R * .5 + lift * 16 * S, R * .9, R * .32, 0, 0, 7); cx.fillStyle = '#0c2a4d26'; cx.fill(); }
-  if (born > 0) sunShape(cx, sx, sy - lift * 14 * S, R * (1 + lift * .3 + pop) * ease(born), o.turn ?? ms / 900, 3 * S);
+  if (born > 0) { const r = R * .84 * (1 + lift * .3 + pop) * ease(born), y = sy - lift * 14 * S; cx.fillStyle = C.sun; cx.beginPath(); cx.arc(sx, y, r, 0, 7); cx.fill(); sun(c, sx, y, r, { turn: o.turn ?? ms / 1400, face: true, rays: 10, w: 3.6, ray: '#e8730c' }); }
   if (leg) { cx.fillStyle = C.home; cx.strokeStyle = '#fff'; cx.lineWidth = 3 * S; cx.beginPath(); cx.arc(...P[0], 9 * S, 0, 7); cx.stroke(); cx.fill(); }
   if (o.plain) return;
   // labels
   const used = (o.keep || []).map(b => [...b]); cx.textBaseline = 'middle'; cx.direction = o.rtl ? 'rtl' : 'ltr';
   const put = (s, x, y, size, w, gap, order = [[1, 0], [-1, 0], [0, 1], [0, -1]]) => {
-    cx.font = `${w} ${size}px ${FONT}`; const tw = cx.measureText(s).width;
+    cx.font = `${w} ${size}px ${w > 400 ? HAND : FONT}`; const tw = cx.measureText(s).width;
     for (const [dx, dy] of order) {
       const l = dx ? (dx > 0 ? x + gap : x - gap - tw) : x - tw / 2, tp = y + dy * (gap + size * .5) - size * .7, b = [l - 5, tp, l + tw + 5, tp + size * 1.4];
       if (b[0] < pad.l + 4 || b[2] > W - pad.r - 4 || b[1] < pad.t + 4 || b[3] > H - pad.b - 4 || used.some(u => b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1])) continue;
@@ -96,9 +96,9 @@ export function draw(cx, W, H, f, o) {
   };
   used.push([P[0][0] - 12 * S, P[0][1] - 12 * S, P[0][0] + 12 * S, P[0][1] + 12 * S], [sx - R, sy - R, sx + R, sy + R]);
   const last = f.stops.length - 1, arrived = last > 0 && leg === last && p === 1, go = P[Math.max(1, leg)] || [P[0][0] - 1, P[0][1]];
-  if (arrived) put(o.name(m.best), ...P[last], 21 * S, 800, R * 1.3 + 7 * S);
-  put(o.name(m.home), ...P[0], 17 * S, 600, leg ? 19 * S : R * 1.3 + 7 * S, [[go[0] > P[0][0] ? -1 : 1, 0], [0, go[1] > P[0][1] ? -1 : 1], [0, go[1] > P[0][1] ? 1 : -1], [go[0] > P[0][0] ? 1 : -1, 0]]);
-  if (leg && !arrived && p === 1) put(o.name(f.stops[leg].town), sx, sy, 15 * S, 600, R * 1.3 + 6 * S);
+  if (arrived) put(o.name(m.best), ...P[last], 25 * S, 700, R * 1.55 + 5 * S);
+  put(o.name(m.home), ...P[0], 20 * S, 700, leg ? 17 * S : R * 1.55 + 5 * S, [[go[0] > P[0][0] ? -1 : 1, 0], [0, go[1] > P[0][1] ? -1 : 1], [0, go[1] > P[0][1] ? 1 : -1], [go[0] > P[0][0] ? 1 : -1, 0]]);
+  if (leg && !arrived && p === 1) put(o.name(f.stops[leg].town), sx, sy, 17 * S, 700, R * 1.55 + 4 * S);
   if (arrived && !wide && since > 350) { cx.globalAlpha = clamp((since - 350) / 400); for (let j = 0, n = 0; j < D.n && n < 7; j++) { // sorted by population
     if (j === m.home || j === m.best) continue; let lo = D.lon[j] / 100; if (lo < x0) lo += 360; if (lo > x1) lo -= 360; const x = X(lo), y = Y(D.my[j]);
     if (x < pad.l + 30 || x > W - pad.r - 30 || y < pad.t + 20 || y > H - pad.b - 20 || used.some(u => Math.abs((u[0] + u[2]) / 2 - x) < 105 * S && Math.abs((u[1] + u[3]) / 2 - y) < 52 * S)) continue;
