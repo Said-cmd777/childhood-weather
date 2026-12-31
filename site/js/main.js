@@ -15,7 +15,7 @@ let D, K, home = -1, year = 1970, m = null, film = null, ms = 0, playing = false
 async function load() {
   const land = fetch('land.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }), r = await fetch('data.json'); if (!r.ok) throw Error(r.status);
   const rd = r.body.getReader(), parts = []; let n = 0;
-  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; $('dawn').style.setProperty('--p', Math.min(1, n / 6.72e6)); }
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; $('dawn').style.setProperty('--p', Math.min(1, n / 7.08e6)); }
   const d = unpack(JSON.parse(await new Blob(parts).text())); M.setLand(await land);
   d.my = Float32Array.from(d.lat, v => M.merc(v / 100)); K = index(d.towns); D = d;
 }

@@ -8,7 +8,7 @@
 
 Grow up in New York in the late 1970s, and your childhood weather now lives in Cleveland, Ohio. Grow up in Baghdad, and it lives in Samarra.
 
-Climate-twin maps usually look forward, to 2080. This one looks back, at your own years. 26,000 towns, in English, Arabic, French and Spanish, with no server and no tracking.
+Climate-twin maps usually look forward, to 2080. This one looks back, at your own years. 27,000 towns, in English, Arabic, French and Spanish, with no server and no tracking.
 
 - **Watch it leave.** Play or drag through the years. Every town lights up when its weather matches your childhood.
 - **Look out of the window.** A drawn landscape runs through the seasons, with rain and sky set by the real averages.
@@ -44,12 +44,12 @@ Then open <http://localhost:8000>. Every push to `main` that changes `site` is p
 |---|---|
 | Warming since the 1970s against 152 European weather stations | mean error −0.04 °C; typical error 0.18 °C (highs), 0.33 °C (lows) |
 | Same, 101 North American stations | mean error +0.31 °C (highs), −0.09 °C (lows); typical 0.40 and 0.58 °C |
-| Towns whose 1970s weather has moved | 88% |
-| Same test with no climate change (odd against even recent years) | 14% |
-| Answers from odd-only and even-only childhood years within 150 km | 76% |
-| Date the weather left home, odd-only against even-only years (193 towns) | median gap 6 years; 75% within 10 |
+| Towns whose 1970s weather has moved | 87% |
+| Same test with no climate change (odd against even recent years) | 10% |
+| Answers from odd-only and even-only childhood years within 150 km | 78% |
+| Date the weather left home, odd-only against even-only years (198 towns) | median gap 6 years; 69% within 10 |
 
-The town rows come from a sample of 1,500 towns weighted towards larger ones. Read the answer as an area, not one exact town. The route is softer still: it can wander where many places are nearly alike, and leaving dates are good to about a decade. ERA5 night-time lows run about 1 to 2 °C warm against stations; this mostly cancels, because both sides of the comparison come from ERA5. The station check does not cover Arab countries. Wind, humidity and snow are not compared, and coasts and city heat are smoothed over.
+The list holds towns of 20,000 people or more, and every regional capital of any size. The town rows come from a sample of 1,500 towns weighted towards larger ones. Read the answer as an area, not one exact town. The route is softer still: it can wander where many places are nearly alike, and leaving dates are good to about a decade. ERA5 night-time lows run about 1 to 2 °C warm against stations; this mostly cancels, because both sides of the comparison come from ERA5. The station check does not cover Arab countries. Wind, humidity and snow are not compared, and coasts and city heat are smoothed over.
 
 ## Rebuild the data
 
