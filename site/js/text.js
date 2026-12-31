@@ -1,6 +1,7 @@
 // Every word on the page. To add a language, copy one block and translate it.
 export const T = {
   en: {
+    goal: 'Goal!', boy: 'I was a boy', girl: 'I was a girl',
     me: 'me', memq: 'What do you remember of that weather?', memph: 'We slept on the roof all summer…', memnote: 'It goes on your card and at the end of your video. It stays on this device until you share it.', card: 'Make my card',
     nights: ['winter nights', 'spring nights', 'summer nights', 'autumn nights'], days: ['winter days', 'spring days', 'summer days', 'autumn days'], felt: (s, a, b) => `What changed most is the ${s}: about ${a}° when you were small, about ${b}° today.`,
     lang: 'English', today: 'Today', title: 'Where did my childhood weather go?', grew: 'I grew up in', born: 'Born in', video: 'Make a video', pic: 'Make a picture', copy: 'Copy the sentence', copied: 'Copied', failed: 'Copy failed: select the text instead',
@@ -22,9 +23,14 @@ export const T = {
     say1: (h, y) => `I grew up in ${h}, born in ${y}.`, say2: d => `My childhood weather now lives in ${d}.`, say2stay: () => `My childhood weather still lives there.`, aria: (h, d) => `Map with an arrow from ${h} to ${d}`, ariawin: 'Animated landscape showing the seasons'
   },
   ar: {
+    // Arabic speaks to a girl differently, so these lines change with the choice
+    her: { video: 'اصنعي فيديو', pic: 'اصنعي صورة', copy: 'انسخي الجملة', card: 'اصنعي بطاقتي', failed: 'تعذّر النسخ، حدّدي النص وانسخيه', near: 'قرّبي إلى بلدتي', world: 'شاهدي العالم كله', time: 'تنقّلي عبر السنين', savepic: 'اضغطي مطوّلاً على الصورة، أو انقري بالزر الأيمن، لحفظها.', recording: 'نسجّل الفيديو الآن. أبقي هذه الصفحة مفتوحة.', save: 'احفظي الفيديو', novideo: 'هذا المتصفح لا يستطيع تسجيل الفيديو. جرّبي الصورة بدلاً منه.',
+      memq: 'ماذا تتذكرين من ذلك الطقس؟', memnote: 'تظهر على بطاقتك وفي نهاية الفيديو. تبقى على هذا الجهاز حتى تشاركيها بنفسك.', winsub: 'رسمنا طفولتك كما كنتِ سترسمينها أنتِ حينها، ورسمنا اليوم كما هو. المطر والثلج والشمس تتبع متوسطات عشر سنوات.', fivesub: 'كم ابتعد طقس كل جيل. اختاري جيلاً لتتبعيه على الخريطة.',
+      subyoung: h => `سنوات هذه الطفولة أقرب من أن يكون طقسها قد رحل. اختاري سنة ميلاد أحد والديك أو أجدادك لتري كم ابتعد طقسهم عن ${h}.`, nores: 'لم نجد هذه البلدة. نغطي عواصم الولايات والمحافظات والبلدات التي يسكنها 20 ألف نسمة أو أكثر، فجرّبي أقرب مدينة أكبر.', err: 'لم تُحمّل بيانات الطقس. تحققي من الاتصال ثم أعيدي تحميل الصفحة.' },
+    goal: 'هدف!', boy: 'كنتُ ولداً', girl: 'كنتُ بنتاً',
     me: 'أنا', memq: 'ماذا تتذكر من ذلك الطقس؟', memph: 'كنا ننام على السطح طوال الصيف…', memnote: 'تظهر على بطاقتك وفي نهاية الفيديو. تبقى على هذا الجهاز حتى تشاركها بنفسك.', card: 'اصنع بطاقتي',
     nights: ['ليالي الشتاء', 'ليالي الربيع', 'ليالي الصيف', 'ليالي الخريف'], days: ['نهارات الشتاء', 'نهارات الربيع', 'نهارات الصيف', 'نهارات الخريف'], felt: (s, a, b) => `أكثر ما تغيّر ${s}: كانت نحو ${a} درجة في طفولتك، وصارت نحو ${b} درجة اليوم.`,
-    lang: 'العربية', today: 'اليوم', title: 'أين ذهب طقس طفولتي؟', grew: 'نشأتُ في', born: 'مولود عام', video: 'اصنع فيديو', pic: 'اصنع صورة', copy: 'انسخ الجملة', copied: 'تم النسخ', failed: 'تعذّر النسخ، حدّد النص وانسخه',
+    lang: 'العربية', today: 'اليوم', title: 'أين ذهب طقس طفولتي؟', grew: 'نشأتُ في', born: 'وُلدتُ عام', video: 'اصنع فيديو', pic: 'اصنع صورة', copy: 'انسخ الجملة', copied: 'تم النسخ', failed: 'تعذّر النسخ، حدّد النص وانسخه',
     wait: 'نبحث عن طقسك…', play: 'تشغيل', pause: 'إيقاف', near: 'قرّب إلى بلدتي', world: 'شاهد العالم كله', time: 'تنقّل عبر السنين', close: 'إغلاق', savepic: 'اضغط مطوّلاً على الصورة، أو انقر بالزر الأيمن، لحفظها.',
     recording: 'نسجّل الفيديو الآن. أبقِ هذه الصفحة مفتوحة.', saved: 'الفيديو جاهز.', save: 'احفظ الفيديو', share: 'مشاركة', novideo: 'هذا المتصفح لا يستطيع تسجيل الفيديو. جرّب الصورة بدلاً منه.',
     head: d => `طقس طفولتك يعيش اليوم في ${d}`, stay: h => `طقس طفولتك ما زال يعيش في ${h}`, none: d => `لم يبقَ طقس طفولتك في أي بلدة، وأقربها إليه ${d}`,
@@ -36,13 +42,14 @@ export const T = {
     win: 'سنة كاملة خلف نافذتك', winsub: 'رسمنا طفولتك كما كنت سترسمها أنت حينها، ورسمنا اليوم كما هو. المطر والثلج والشمس تتبع متوسطات عشر سنوات.', sea: ['الشتاء', 'الربيع', 'الصيف', 'الخريف'], k1: h => `${h} في طفولتك`, k2: d => `${d} اليوم`, k3: h => `${h} اليوم`, mm: 'مم',
     five: h => `خمس طفولات في ${h}`, fivesub: 'كم ابتعد طقس كل جيل. اختر جيلاً لتتبعه على الخريطة.', bornin: y => `مواليد ${y}`, home: 'ما زال في موطنه',
     how: [['كيف نجد المكان', 'نقارن الحرارة العظمى والصغرى والمطر في الفصول الأربعة عبر 27 ألف بلدة، ثم نختار أقرب بلدة تشبه سنواتك من الخامسة إلى الرابعة عشرة. وكل محطة في الطريق بلدة كانت شبيهة في وقتها، نختارها ليبقى الطريق قصيراً. وكل سنة معروضة هي متوسط عشر سنوات حولها.'],
-      ['ما مدى الثقة؟', 'فكّر في منطقة لا في بلدة بعينها. حين أعدنا بناء الطفولة من السنوات الفردية وحدها ثم الزوجية وحدها، وقعت 76% من الإجابات ضمن 150 كم من بعضها، ونصف مواعيد المغادرة ضمن ست سنوات. وفي اختبار بلا أي تغيّر مناخي نقلت الطريقة 11% من البلدات خطأً، أما طقس السبعينيات فتنقله في 90% منها.'],
+      ['ما مدى الثقة؟', 'الإجابة منطقة لا بلدة بعينها. حين أعدنا بناء الطفولة من السنوات الفردية وحدها ثم الزوجية وحدها، وقعت 76% من الإجابات ضمن 150 كم من بعضها، ونصف مواعيد المغادرة ضمن ست سنوات. وفي اختبار بلا أي تغيّر مناخي نقلت الطريقة 11% من البلدات خطأً، أما طقس السبعينيات فتنقله في 90% منها.'],
       ['ما الذي لا نحسبه', '«اليوم» هنا يعني 2016 إلى 2025. وتبدأ سنوات الميلاد من 1945 لأن البيانات قبل 1950 لا تتفق مع محطات الأرصاد. لا نقارن الرياح والرطوبة والثلج. والطقس شديد المحلية، كنسيم البحر أو حرارة المدينة نفسها، يظهر مخففاً.']],
     src: 'الطقس: إعادة التحليل ERA5، وتتضمن معلومات معدّلة من خدمة كوبرنيكوس لتغير المناخ عبر WeatherBench 2 وARCO ERA5، ولا تتحمل المفوضية الأوروبية ولا ECMWF مسؤولية استخدامها. البلدات: © المساهمون في OpenStreetMap ومؤسسة Overture Maps. الارتفاعات: Terrain Tiles على AWS. السواحل: Natural Earth.',
     code: 'الشيفرة والطريقة على GitHub', nores: 'لم نجد هذه البلدة. نغطي عواصم الولايات والمحافظات والبلدات التي يسكنها 20 ألف نسمة أو أكثر، فجرّب أقرب مدينة أكبر.', err: 'لم تُحمّل بيانات الطقس. تحقق من الاتصال ثم أعد تحميل الصفحة.',
     say1: (h, y) => `نشأتُ في ${h}، مواليد ${y}.`, say2: d => `طقس طفولتي يعيش اليوم في ${d}.`, say2stay: () => `طقس طفولتي ما زال يعيش هناك.`, aria: (h, d) => `خريطة عليها سهم من ${h} إلى ${d}`, ariawin: 'منظر طبيعي متحرك يعرض الفصول'
   },
   fr: {
+    goal: 'But !', boy: 'J’étais un garçon', girl: 'J’étais une fille',
     me: 'moi', memq: 'Que vous rappelez-vous de ce temps-là ?', memph: 'On dormait sur le toit tout l’été…', memnote: 'Ce souvenir apparaît sur votre carte et à la fin de la vidéo. Il reste sur cet appareil tant que vous ne le partagez pas.', card: 'Créer ma carte',
     nights: ['nuits d’hiver', 'nuits de printemps', 'nuits d’été', 'nuits d’automne'], days: ['journées d’hiver', 'journées de printemps', 'journées d’été', 'journées d’automne'], felt: (s, a, b) => `Ce qui a le plus changé, ce sont les ${s} : environ ${a}° dans votre enfance, environ ${b}° aujourd’hui.`,
     lang: 'Français', today: 'Aujourd’hui', title: 'Où est passé le climat de mon enfance ?', grew: 'J’ai grandi à', born: 'Naissance', video: 'Créer une vidéo', pic: 'Créer une image', copy: 'Copier la phrase', copied: 'Copié', failed: 'Copie impossible : sélectionnez le texte',
@@ -64,6 +71,7 @@ export const T = {
     say1: (h, y) => `J’ai grandi à ${h}, naissance en ${y}.`, say2: d => `Le climat de mon enfance vit aujourd’hui à ${d}.`, say2stay: () => `Le climat de mon enfance y vit toujours.`, aria: (h, d) => `Carte avec une flèche de ${h} à ${d}`, ariawin: 'Paysage animé montrant les saisons'
   },
   es: {
+    goal: '¡Gol!', boy: 'Era un niño', girl: 'Era una niña',
     me: 'yo', memq: '¿Qué recuerdas de aquel clima?', memph: 'Dormíamos en la azotea todo el verano…', memnote: 'Aparece en tu tarjeta y al final del vídeo. Se queda en este dispositivo hasta que lo compartas.', card: 'Crear mi tarjeta',
     nights: ['noches de invierno', 'noches de primavera', 'noches de verano', 'noches de otoño'], days: ['días de invierno', 'días de primavera', 'días de verano', 'días de otoño'], felt: (s, a, b) => `Lo que más ha cambiado son ${/^n/.test(s) ? 'las' : 'los'} ${s}: unos ${a}° en tu infancia, unos ${b}° hoy.`,
     lang: 'Español', today: 'Hoy', title: '¿Adónde se fue el clima de mi infancia?', grew: 'Crecí en', born: 'Nacimiento', video: 'Crear un vídeo', pic: 'Crear una imagen', copy: 'Copiar la frase', copied: 'Copiado', failed: 'No se pudo copiar: selecciona el texto',

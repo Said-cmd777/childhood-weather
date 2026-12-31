@@ -1,7 +1,9 @@
 // The journey on the map. Everything is a function of one clock, so the page, the scrubber and the video draw the same film.
 import { lat, lon, LAST } from './climate.js';
-import { crayon, sun, HAND } from './crayon.js';
-export const C = { sky: '#6cc3ee', shoal: '#8fd3f4', land: '#f6fbfd', deep: '#0c2a4d', sun: '#ffd21f', home: '#d93a24' };
+import { crayon, HAND } from './crayon.js';
+import { WORLDS, flower } from './worlds.js';
+export let world = WORLDS.none; let cloth = null;
+export const C = { ...world.C };
 export const FONT = 'Alexandria,"Segoe UI",Tahoma,sans-serif';
 const rad = Math.PI / 180, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const ease = x => (x = clamp(x), x < .5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2);
@@ -42,7 +44,8 @@ export function glide(a, b, u) { // zooms out a little on the way when the two a
   return { x: b.x - dx * (1 - u), y: a.y + (b.y - a.y) * u, k };
 }
 const mix = (a, b, u) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - u) + parseInt(b.slice(i, i + 2), 16) * u).toString(16).padStart(2, '0')).join('');
-const TINT = Array.from({ length: 9 }, (_, i) => i < 5 ? mix('#c3dbe8', '#eadb8c', i / 4) : mix('#eadb8c', '#ffc400', (i - 4) / 4));
+let TINT; export function dress(id) { world = WORLDS[id] || WORLDS.none; Object.assign(C, world.C); cloth = world.cloth?.() ?? null; const [a, b, c] = world.tint; TINT = Array.from({ length: 9 }, (_, i) => i < 5 ? mix(a, b, i / 4) : mix(b, c, (i - 4) / 4)); }
+dress('none');
 
 export function sunShape(cx, x, y, r, turn, line = r / 7) {
   cx.save(); cx.translate(x, y); cx.rotate(turn); cx.beginPath();
@@ -59,6 +62,8 @@ export function draw(cx, W, H, f, o) {
   cx.lineJoin = 'round'; cx.strokeStyle = C.shoal; cx.fillStyle = C.land;
   for (const [r, off] of seen) { place(off); cx.lineWidth = (wide ? 5 : 16) * S / k; cx.stroke(r.p); }
   for (const [r, off] of seen) { place(off); cx.fill(r.p); }
+  if (cloth) { const p = cx.createPattern(cloth, 'repeat'), z = (wide ? .5 : 1) * S / k; p.setTransform(new DOMMatrix([z, 0, 0, z, 0, 0])); cx.fillStyle = p; for (const [r, off] of seen) { place(off); cx.fill(r.p); } }
+  if (world.coast) { const [col, w, dash] = world.coast; cx.strokeStyle = col; cx.lineWidth = w * S * (wide ? .5 : 1) / k; cx.lineCap = 'round'; if (dash && !wide) cx.setLineDash(dash.map(v => v * S / k)); for (const [r, off] of seen) { place(off); cx.stroke(r.p); } cx.setLineDash([]); }
   cx.setTransform(base);
   // every town, brighter the closer its weather in this year is to that childhood
   const yi = Math.min(Math.floor(year), LAST), u = year - yi, A = path.years[yi - path.first], B = path.years[Math.min(yi + 1, LAST) - path.first], lay = TINT.map(() => []);
@@ -76,14 +81,14 @@ export function draw(cx, W, H, f, o) {
   const P = f.stops.map(s => [X(s.at[0]), Y(s.at[1])]), { leg, p, since } = f.sun(ms), R = 21 * S;
   const on = (i, u) => { const [a, b] = P[i - 1], [c, d] = P[i], q = [(a + c) / 2 + (d - b) * .22, (b + d) / 2 - (c - a) * .22], v = 1 - u; return [v * v * a + 2 * u * v * q[0] + u * u * c, v * v * b + 2 * u * v * q[1] + u * u * d]; };
   const c = crayon(cx, S, o.turn == null && ms >= f.total ? 0 : Math.floor(ms / 190) % 3); // the way there is drawn by hand
-  for (let i = 1; i <= leg; i++) { const e = i === leg ? p : 1, Q = [P[i - 1]]; for (let u = .05; u < e; u += .05) Q.push(on(i, u)); Q.push(on(i, e)); c.line(Q, C.home, 5.5, 1.6); }
-  for (let i = 1; i < leg; i++) { cx.beginPath(); cx.arc(...P[i], 5.5 * S, 0, 7); cx.fillStyle = C.sun; cx.lineWidth = 2.5 * S; cx.fill(); cx.stroke(); }
+  for (let i = 1; i <= leg; i++) { const e = i === leg ? p : 1, Q = [P[i - 1]]; for (let u = .05; u < e; u += .05) Q.push(on(i, u)); Q.push(on(i, e)); world.trail(cx, c, Q, S, C); }
+  for (let i = 1; i < leg; i++) if (world.bloom) flower(cx, ...P[i], 9 * S); else { cx.beginPath(); cx.arc(...P[i], 5.5 * S, 0, 7); cx.fillStyle = C.sun; cx.lineWidth = 2.5 * S; cx.fill(); cx.stroke(); }
   const [sx, sy] = leg ? on(leg, p) : P[0], lift = leg && p < 1 ? Math.sin(Math.PI * p) : 0, pop = since < 500 ? Math.sin(since / 500 * Math.PI) * .22 : 0, born = clamp(ms / 450 + (ms < 0 ? 0 : .001));
-  if (since < 900) { const u = since / 900; cx.beginPath(); cx.arc(sx, sy, R * (1.2 + u * 3.4), 0, 7); cx.strokeStyle = C.sun; cx.globalAlpha = 1 - u; cx.lineWidth = 9 * S * (1 - u) + 1; cx.stroke(); cx.globalAlpha = 1; }
-  if (lift > .02) { cx.beginPath(); cx.ellipse(sx, sy + R * .5 + lift * 16 * S, R * .9, R * .32, 0, 0, 7); cx.fillStyle = '#0c2a4d26'; cx.fill(); }
-  if (born > 0) { const r = R * .84 * (1 + lift * .3 + pop) * ease(born), y = sy - lift * 14 * S; cx.fillStyle = C.sun; cx.beginPath(); cx.arc(sx, y, r, 0, 7); cx.fill(); sun(c, sx, y, r, { turn: o.turn ?? ms / 1400, face: true, rays: 10, w: 3.6, ray: '#e8730c' }); }
+  if (since < 900 && !(world.burst && leg === f.stops.length - 1)) { const u = since / 900; cx.beginPath(); cx.arc(sx, sy, R * (1.2 + u * 3.4), 0, 7); cx.strokeStyle = C.sun; cx.globalAlpha = 1 - u; cx.lineWidth = 9 * S * (1 - u) + 1; cx.stroke(); cx.globalAlpha = 1; }
+  if (lift > .02) { cx.beginPath(); cx.ellipse(sx, sy + R * .5 + (world.burst ? 0 : lift * 16 * S), R * .9, R * .32, 0, 0, 7); cx.fillStyle = '#0c2a4d26'; cx.fill(); }
+  if (born > 0) world.mark(cx, c, sx, sy - (lift ? world.hop(p) : 0) * S, { r: R * (1 + lift * .3 + pop) * ease(born), ms, turn: o.turn, lift, dx: leg ? P[leg][0] - P[leg - 1][0] : 1 }, S, C);
   if (leg) { cx.fillStyle = C.home; cx.strokeStyle = '#fff'; cx.lineWidth = 3 * S; cx.beginPath(); cx.arc(...P[0], 9 * S, 0, 7); cx.stroke(); cx.fill(); }
-  if (o.plain) return;
+  const party = () => { if (world.burst && leg && leg === f.stops.length - 1 && since < 1080) { cx.save(); world.burst(cx, sx, sy, since / 1080, S, C, o.goal || '', o.rtl); cx.restore(); } };
   // labels
   const used = (o.keep || []).map(b => [...b]); cx.textBaseline = 'middle'; cx.direction = o.rtl ? 'rtl' : 'ltr';
   const put = (s, x, y, size, w, gap, order = [[1, 0], [-1, 0], [0, 1], [0, -1]]) => {
@@ -91,7 +96,7 @@ export function draw(cx, W, H, f, o) {
     for (const [dx, dy] of order) {
       const l = dx ? (dx > 0 ? x + gap : x - gap - tw) : x - tw / 2, tp = y + dy * (gap + size * .5) - size * .7, b = [l - 5, tp, l + tw + 5, tp + size * 1.4];
       if (b[0] < pad.l + 4 || b[2] > W - pad.r - 4 || b[1] < pad.t + 4 || b[3] > H - pad.b - 4 || used.some(u => b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1])) continue;
-      used.push(b); cx.textAlign = 'left'; cx.strokeStyle = C.land; cx.lineWidth = size / 3.2; cx.fillStyle = C.deep; cx.strokeText(s, l, tp + size * .7); cx.fillText(s, l, tp + size * .7); return true;
+      used.push(b); cx.textAlign = 'left'; cx.strokeStyle = C.halo; cx.lineWidth = size / 3.2; cx.fillStyle = C.label; cx.strokeText(s, l, tp + size * .7); cx.fillText(s, l, tp + size * .7); return true;
     }
   };
   used.push([P[0][0] - 12 * S, P[0][1] - 12 * S, P[0][0] + 12 * S, P[0][1] + 12 * S], [sx - R, sy - R, sx + R, sy + R]);
@@ -104,4 +109,5 @@ export function draw(cx, W, H, f, o) {
     if (x < pad.l + 30 || x > W - pad.r - 30 || y < pad.t + 20 || y > H - pad.b - 20 || used.some(u => Math.abs((u[0] + u[2]) / 2 - x) < 105 * S && Math.abs((u[1] + u[3]) / 2 - y) < 52 * S)) continue;
     if (put(o.name(j), x, y, 13.5 * S, 400, 8 * S)) n++;
   } cx.globalAlpha = 1; }
+  party();
 }

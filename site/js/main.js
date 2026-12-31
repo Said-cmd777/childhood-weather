@@ -3,11 +3,13 @@ import { unpack, weather, mean, match, path, lat, lon, LAST, FIRST_BORN } from '
 import * as M from './map.js';
 import { landscape, moment } from './scene.js';
 import { drawing, HAND } from './crayon.js';
+import { WORLDS } from './worlds.js';
 import { norm, index, find } from './search.js';
 import { sheet, length, record } from './film.js';
 
-const $ = id => document.getElementById(id), t = () => T[lang], rtl = () => lang === 'ar', calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id), t = () => kid === 'girl' && T[lang].her ? { ...T[lang], ...T[lang].her } : T[lang], rtl = () => lang === 'ar', calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HOME = 'https://said-cmd777.github.io/childhood-weather/', esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+let kid = 'none'; try { if (WORLDS[localStorage.kid]) kid = localStorage.kid; } catch {}
 let lang = 'en'; try { lang = localStorage.lang; } catch {}
 if (!T[lang]) lang = (navigator.languages || [navigator.language || 'en']).map(l => l.slice(0, 2)).find(l => T[l]) || 'en';
 const NEWEST = Math.max(2026, new Date().getFullYear()), fresh = () => year + 5 >= LAST || (year > 1995 && m.stay && Math.abs(mean(weather(D, home)) - mean(m.then)) < .1); // a childhood too recent to have changed
@@ -33,7 +35,7 @@ function paint(now = performance.now()) {
   if (c.width !== Math.round(w * q) || c.height !== Math.round(h * q)) { c.width = Math.round(w * q); c.height = Math.round(h * q); }
   cam = M.glide(from, target(), calm ? 1 : (now - camAt) / 1500);
   const x = c.getContext('2d'); x.setTransform(q, 0, 0, q, 0, 0); const o = c.getBoundingClientRect(), keep = ['now', 'than', 'view'].map(i => { const b = $(i).getBoundingClientRect(); return [b.left - o.left - 6, b.top - o.top, b.right - o.left + 6, b.bottom - o.top]; });
-  M.draw(x, w, h, film, { cam, ms, pad, keep, name, rtl: rtl() });
+  M.draw(x, w, h, film, { cam, ms, pad, keep, name, rtl: rtl(), goal: t().goal });
   const y = film.year(ms); $('now').textContent = stamp(y); $('now').classList.toggle('word', y >= LAST - .05); $('than').textContent = than(y);
   if (document.activeElement !== $('time') || playing) $('time').value = y; $('time').setAttribute('aria-valuetext', stamp(y));
 }
@@ -73,9 +75,8 @@ const views = () => { const L = t(), h = name(home), V = fresh() ? [[m.then, M.C
 const BIRTHS = [1945, 1955, 1965, 1975, 1985];
 function five() {
   const L = t(), R = BIRTHS.map(y => match(D, home, y)), far = Math.max(...R.map(r => r.km), 1);
-  $('lanes').innerHTML = R.map((r, i) => `<button type="button" class="lane" data-y="${BIRTHS[i]}" aria-pressed="${BIRTHS[i] === year}" style="--d:${i * .12}s;--w:${r.stay ? 0 : 6 + 94 * r.km / far}%"><b>${L.bornin(BIRTHS[i])}</b><span class="way"><i></i><svg viewBox="-13 -13 26 26" aria-hidden="true"><path d="${RAYS}"/></svg></span><span class="to">${r.stay ? L.home : `${esc(full(r.best))}<br>${Math.round(r.km).toLocaleString('en')} ${rtl() ? 'كم' : 'km'}`}</span></button>`).join('');
+  $('lanes').innerHTML = R.map((r, i) => `<button type="button" class="lane" data-y="${BIRTHS[i]}" aria-pressed="${BIRTHS[i] === year}" style="--d:${i * .12}s;--w:${r.stay ? 0 : 6 + 94 * r.km / far}%"><b>${L.bornin(BIRTHS[i])}</b><span class="way"><i></i>${M.world.icon}</span><span class="to">${r.stay ? L.home : `${esc(full(r.best))}<br>${Math.round(r.km).toLocaleString('en')} ${rtl() ? 'كم' : 'km'}`}</span></button>`).join('');
 }
-const RAYS = Array.from({ length: 24 }, (_, a) => { const r = a % 2 ? 7.6 : 12, g = a / 12 * Math.PI; return (a ? 'L' : 'M') + (Math.cos(g) * r).toFixed(1) + ' ' + (Math.sin(g) * r).toFixed(1); }).join('') + 'Z';
 function chrome() {
   const L = t(), e = document.documentElement; e.lang = lang; e.dir = rtl() ? 'rtl' : 'ltr'; document.title = L.title;
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = L[e.dataset.t]); $('time').setAttribute('aria-label', L.time); $('mem').placeholder = L.memph; $('play').setAttribute('aria-label', playing ? L.pause : L.play); $('scene').setAttribute('aria-label', L.ariawin);
@@ -141,7 +142,7 @@ function season(now) {
     const x = c.getContext('2d'); x.setTransform(q, 0, 0, q, 0, 0); let w; const s = k;
     if (hand) { // redrawn about ten times a second, like flipping through a drawing book
       const sky = calm ? 1 : (now - skyAt - (skyAt === baseAt ? 900 : 0)) / 1700, id = [Math.floor(now / 95), W, H].join(); w = { hi: m.then[k][0], lo: m.then[k][1] };
-      if (base < 1 || sky < 1 || id !== frame || calm) { frame = id; drawing(x, r.width, r.height, m.then, k, { ms: calm ? 400 : now, base, sky, rtl: rtl(), me: t().me, still: calm }); }
+      if (base < 1 || sky < 1 || id !== frame || calm) { frame = id; drawing(x, r.width, r.height, m.then, k, { ms: calm ? 400 : now, base, sky, rtl: rtl(), me: t().me, kid, paper: M.world.paper, red: M.world.red, still: calm }); }
     } else w = landscape(x, r.width, r.height, views()[which][0], q0, calm ? 4000 : now);
    
     $('sname').textContent = t().sea[s]; $('stemp').textContent = `${Math.round(w.lo)}° – ${Math.round(w.hi)}°`; [...$('sea').children].forEach((d, i) => d.classList.toggle('on', i === s));
@@ -153,11 +154,11 @@ const eye2 = new IntersectionObserver(es => es.forEach(e => e.target.classList.t
 
 /* ---------- sharing ---------- */
 const says = () => [t().say1(name(home), year), fresh() ? t().say2young() : m.stay ? t().say2stay() : t().say2(full(m.best))];
-const card = () => { const [say1, say2] = says(); return { rtl: rtl(), name, say1, say2, than, stamp, me: t().me, mem: $('mem').value.trim(), then: m.then, season: chosen >= 0 ? chosen : change()?.s ?? 2, url: HOME.replace(/^https:..|\/$/g, '') }; };
+const card = () => { const [say1, say2] = says(); return { rtl: rtl(), name, say1, say2, than, stamp, kid, goal: t().goal, me: t().me, mem: $('mem').value.trim(), then: m.then, season: chosen >= 0 ? chosen : change()?.s ?? 2, url: HOME.replace(/^https:..|\/$/g, '') }; };
 $('copy').addEventListener('click', async () => { if (!m) return; const b = $('copy'); try { await navigator.clipboard.writeText(says().join(' ') + '\n' + HOME + location.hash); b.textContent = t().copied; } catch { b.textContent = t().failed; } setTimeout(() => b.textContent = t().copy, 2000); });
 let url = '', stop = null;
 const open = () => { play(false); $('msg').textContent = ''; for (const i of ['reel', 'img', 'vid', 'save', 'share', 'bar']) $(i).hidden = true; $('dlg').showModal(); };
-const fonts = () => Promise.all([document.fonts?.ready, document.fonts?.load(`700 40px ${HAND}`, Object.values(card()).filter(s => typeof s === 'string').join(' ') + name(home) + name(m.best))]).catch(() => {});
+const fonts = () => Promise.all([document.fonts?.ready, document.fonts?.load(`${M.world.weight} 40px ${M.world.font}`, says().join(' ') + '0123456789' + t().today + t().goal), document.fonts?.load(`700 40px ${HAND}`, Object.values(card()).filter(s => typeof s === 'string').join(' ') + name(home) + name(m.best))]).catch(() => {});
 $('card').addEventListener('click', () => $('pic').click());
 $('pic').addEventListener('click', async () => {
   if (!film) return; await fonts(); open(); const c = document.createElement('canvas'), W = 1200, H = 1500, map = 420, k = card(); c.width = W; c.height = H; const x = c.getContext('2d');
@@ -178,8 +179,19 @@ $('video').addEventListener('click', async () => {
 $('dlg').addEventListener('close', () => { stop?.abort(); $('vid').pause(); });
 $('close').addEventListener('click', () => $('dlg').close());
 
+/* ---------- boy, girl, or neither ---------- */
+function wear() { document.documentElement.dataset.world = kid; M.dress(kid); for (const k of ['boy', 'girl']) $(k).setAttribute('aria-pressed', k === kid); }
+function become(k, e) {
+  kid = kid === k ? 'none' : k; try { localStorage.kid = kid; } catch {}
+  const b = e.currentTarget.getBoundingClientRect(), s = document.documentElement.style; s.setProperty('--vx', b.left + b.width / 2 + 'px'); s.setProperty('--vy', b.top + b.height / 2 + 'px');
+  const change = () => { wear(); chrome(); if (m) { $('t1').textContent = t().today; words(); five(); } paint(); };
+  !calm && document.startViewTransition ? document.startViewTransition(change).finished.catch(() => {}).then(() => { if (film) { ms = 0; play(true); } }) : change();
+  document.fonts?.load(`${M.world.weight} 40px ${WORLDS[kid].font}`, '2018' + t().goal).then(() => wake()).catch(() => {});
+}
+for (const k of ['boy', 'girl']) $(k).addEventListener('click', e => become(k, e));
+
 addEventListener('hashchange', () => { if (D) fromHash(); });
 const ro = new ResizeObserver(() => wake()); ro.observe($('map'));
-chrome();
+wear(); chrome();
 load().then(() => { if (!fromHash()) { const k = { ar: 'baghdad-iq', fr: 'paris-fr', es: 'madrid-es' }[lang] || 'new-york-us'; go(D.towns.findIndex((_, i) => slug(i) === k)); } document.fonts?.ready.then(() => wake()); })
   .catch(e => { console.error(e); $('dawn').hidden = true; $('head').textContent = t().err; });

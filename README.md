@@ -12,6 +12,7 @@ Climate-twin maps usually look forward, to 2080. This one looks back, at your ow
 
 - **Watch it leave.** Play or drag through the years. Every town lights up when its weather matches your childhood.
 - **See it as you would have drawn it.** Your childhood appears in wax crayon, stroke by stroke, with the rain, snow and sun set by the real averages. Today is drawn plainly.
+- **I was a boy, I was a girl.** An optional choice that redresses the whole page. One is street football: a mown pitch, chalk on tarmac, and a ball that bounces from town to town until the goal. The other is a sewing box: gingham, a running stitch, and a butterfly that leaves a flower at every stop. Press it again to go back. The weather and the answer never change.
 - **Add a memory.** Write one line about that weather in your own words. It goes on your card and into your video, and stays on your device until you share it.
 - **Compare generations.** Five childhoods in the same town, side by side.
 - **Share it.** Your browser records a 9:16 video or draws a picture. Nothing is uploaded.
@@ -19,6 +20,8 @@ Climate-twin maps usually look forward, to 2080. This one looks back, at your ow
 ![The page: a headline on a blue sky beside a map with a timeline](docs/en.png)
 
 ![A child's crayon drawing of a snowy winter: a house, a tree, a snowman, and a small figure marked me](docs/window.png)
+
+![The same journey in two worlds: a football pitch on the left, pink gingham with a butterfly on the right](docs/worlds.png)
 
 **بالعربية:** اختر أين ومتى نشأت، وشاهد البلدة التي تعيش اليوم الطقس الذي عرفته صغيراً. من نشأ في بغداد أواخر السبعينيات، فإن طقس طفولته اليوم في هيت.
 
@@ -69,7 +72,7 @@ python3 land.py package/land-50m.json && python3 validate.py
 
 ## The code
 
-Plain JavaScript modules, no build step: `climate.js` matches, `search.js` finds towns, `map.js` draws the journey, `crayon.js` the childhood drawing, `scene.js` today's window, `film.js` the video. To add a language, copy one block in `site/js/text.js`.
+Plain JavaScript modules, no build step: `climate.js` matches, `search.js` finds towns, `map.js` draws the journey, `crayon.js` the childhood drawing, `worlds.js` the boy, girl and plain looks, `scene.js` today's window, `film.js` the video. To add a language, copy one block in `site/js/text.js`.
 
 ## Licences
 
