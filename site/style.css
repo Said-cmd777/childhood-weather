@@ -66,14 +66,6 @@ dialog :is(canvas,img,video){display:block;margin:auto;max-width:100%;max-height
 #bar{display:block;height:8px;border-radius:4px;background:var(--home);margin-top:10px;transform-origin:left}@keyframes fill{from{width:0}to{width:100%}}
 
 @media(max-width:1080px) and (min-width:821px){.say,.line{--side:20px}.say{width:420px}.line{left:430px;right:20px}[dir=rtl] .line{left:20px;right:430px}.dawn{inset-inline-start:400px}.sea{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:820px){
-  .hero{height:auto;max-height:none;display:flex;flex-direction:column}
-  .say{width:100%;height:auto;padding:12px 18px 14px;gap:12px;background:none!important}.ans{margin:4px 0}h2{font-size:clamp(29px,8.4vw,44px)}
-  #map{order:2;position:relative;inset:auto;height:118vw;max-height:640px;flex:none}.sky{top:auto;height:118vw}.dawn{inset:auto 0 0;height:300px}
-  .clock{top:auto;bottom:calc(min(118vw,640px) - 96px);inset-inline-end:16px}.clock span{font-size:14px}.line,[dir=rtl] .line{left:12px;right:12px;bottom:14px}.view{bottom:92px;inset-inline-end:12px;min-height:44px;font-size:14px;padding:0 14px}
-  .sea{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sea>div{padding:10px}.how .g{grid-template-columns:minmax(0,1fr)}
-  .lane{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:2px 12px;padding-block:12px}.way{grid-column:1/-1;grid-row:2}.to{text-align:end;font-size:14px}
-}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.sky{display:none}}
 #play:disabled,#time:disabled{opacity:.4;cursor:default}
 #now.word{font-size:clamp(40px,5.6vw,76px);line-height:1.5}
@@ -141,4 +133,31 @@ dialog :is(canvas,img,video){display:block;margin:auto;max-width:100%;max-height
   &:not(#x) .in .way svg{rotate:12deg}& .way .b{animation:flap .5s ease-in-out infinite alternate}
 }
 @keyframes flap{to{transform:scaleX(.5)}}
-@media(max-width:820px){[data-world=boy] .clock b{font-size:86px}[data-world] .say{background:none}[data-world=boy] .say::before{width:100%}[data-world=boy] .five{background:repeating-linear-gradient(90deg,#3f9c49 0 70px,#48aa53 70px 140px)}}
+.stage{display:contents}.f{text-overflow:ellipsis}
+body:not(.ready) .hero .acts{opacity:.45;pointer-events:none}
+
+/* ---------- phones: the question, the answer and the whole journey on the first screen ---------- */
+@media(max-width:820px){
+  .hero{height:auto;max-height:none;display:flex;flex-direction:column;overflow:clip}.say,.ans{display:contents}
+  .top,form,#head,#sub,.hero .acts{margin-inline:18px}.top{order:0;min-height:52px;padding-top:6px}form{order:1;grid-template-columns:minmax(0,1fr) 104px;gap:8px 10px}label{font-size:14px;margin-bottom:2px}
+  .f,[data-world=girl] .f{min-height:48px;font-size:17px;padding-inline:14px 10px}#list{max-height:248px}.who{gap:10px}.who button,[data-world] .who button{min-height:48px;padding:2px 8px;font-size:17px;gap:8px}.who svg{width:32px;height:32px}
+  #head,[data-world] #head{order:2;margin-block:12px 10px;font-size:clamp(23px,6.9vw,40px);line-height:1.22}
+  .stage{order:3;display:block;position:relative;height:clamp(320px,calc(100svh - 318px),600px);overflow:hidden;background:var(--sky)}
+  #sub{order:4;margin-block:16px 14px;font-size:16px}.hero .acts{order:5;margin-bottom:22px}.hero .acts .btn{flex:1 1 40%;padding-inline:10px}.lnk{flex:1 1 100%}
+  .dawn{inset:0;height:100%}.dawn i{width:150px;height:150px}.sky i{scale:.6}
+  .clock{top:10px;inset-inline-end:14px}.clock b,[data-world] .clock b{font-size:clamp(50px,15vw,86px)}[data-world] .clock #now.word,.clock #now.word{font-size:clamp(34px,10vw,58px);line-height:1.35}.clock span{font-size:12.5px;line-height:1.45;padding:3px 9px;max-width:92vw}
+  .line,[dir=rtl] .line{left:10px;right:10px;bottom:10px;gap:10px;padding:5px 14px 5px 5px}#play{width:48px;height:48px}
+  .stage .btn.view{bottom:78px;inset-inline-end:10px;min-height:44px;font-size:14px;padding:0 14px}[data-world=boy] .stage .btn.view{font-size:17px}
+  .win,.five{padding-block:44px}.win .in,.five .in,.how .in{padding-inline:18px}h3{margin-bottom:10px}.in>p{margin-bottom:16px}
+  .pick{gap:8px;margin-bottom:16px}.pick button{min-height:44px;padding:0 13px;gap:8px;font-size:15px}
+  #scene{cursor:pointer;height:clamp(300px,82vw,460px)}.tag{top:14px;inset-inline-start:18px}.tag span{font-size:17px}
+  .note{padding:20px 0 24px}#mem{font-size:19px;min-height:54px;margin-bottom:14px}#card{flex:1 1 100%}
+  .sea{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:20px}.sea>div{padding:10px}
+  .lane{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0 12px;padding-block:8px;min-height:0}.way{grid-column:1/-1;grid-row:2}.to{text-align:end;font-size:14px}
+  .how{padding:44px 0}.how .g{grid-template-columns:minmax(0,1fr);gap:24px}
+  dialog .acts .btn{flex:1 1 40%}dialog{padding:14px}dialog :is(canvas,img,video){max-height:62svh}
+  [data-world=boy] .hero{background:repeating-linear-gradient(90deg,#ffffff12 0 46px,#0000 46px 92px)}[data-world=boy] .say::before{display:none}
+  [data-world=boy] :is(.top,#sub,label,.lnk){color:#fff}[data-world=boy] .five{background:repeating-linear-gradient(90deg,#3f9c49 0 70px,#48aa53 70px 140px)}
+}
+/* a phone on its side: the map gets the room */
+@media(max-width:950px) and (max-height:480px) and (orientation:landscape){.stage{height:calc(100svh - 12px)!important;min-height:0}}

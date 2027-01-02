@@ -35,6 +35,7 @@ Plain JavaScript modules in `site/js`, with no build step:
 
 ```bash
 node pipeline/check_text.mjs
+node pipeline/check_data.mjs
 node pipeline/check_search.mjs
 node pipeline/check_path.mjs
 ```

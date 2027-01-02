@@ -51,7 +51,7 @@ You don't need to write code. Tell us [whether the answer feels right for your t
 
 ## Licences
 
-Code: MIT. `site/data.json` is not covered by it:
+Code: MIT. `site/data.json` and `site/data.bin`, the same numbers packed smaller, are not covered by it:
 
 - Weather: contains modified Copernicus Climate Change Service information (ERA5), via [WeatherBench 2](https://github.com/google-research/weatherbench2) and [ARCO ERA5](https://github.com/google-research/arco-era5). Neither the European Commission nor ECMWF is responsible for any use of it.
 - Towns: © OpenStreetMap contributors, Overture Maps Foundation, under [ODbL](https://opendatacommons.org/licenses/odbl/).

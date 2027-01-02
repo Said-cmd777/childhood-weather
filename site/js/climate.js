@@ -5,9 +5,24 @@ const un = (s, A) => { const b = atob(s), u = new Uint8Array(b.length); for (let
 
 export function unpack(d) {
   for (const [k, A] of [['lat', Int16Array], ['lon', Int16Array], ['alt', Int16Array], ['temp', Int16Array], ['rain', Uint16Array], ['sd', Uint8Array], ['dT', Int8Array], ['rR', Uint8Array]]) d[k] = un(d[k], A);
+  return ready(d);
+}
+function ready(d) {
   d.n = d.towns.length;
   d.root = Float32Array.from(d.rain, v => Math.sqrt(v / 10));
   return d;
+}
+// data.bin, already unzipped: the same numbers as data.json in a smaller order. pipeline/pack.py explains it.
+export function decode(buf) {
+  const u = new Uint8Array(buf), h = new DataView(buf).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + h))), n = H.n, d = { eras: H.eras, now: H.now, towns: [] }; let p = 4 + h;
+  const o = new Uint16Array(n); for (let i = 0; i < n; i++) o[i] = u[p + i] | u[p + n + i] << 8; p += 2 * n;
+  const [a, b, c, e, f] = H.towns; for (let i = 0; i < n; i++) d.towns[o[i]] = [a[i], b[i], c[i], e[i], f[i]];
+  for (const [k, type, m] of H.parts) {
+    const wide = type === 'i2' || type === 'u2', len = n * m, A = { i2: Int16Array, u2: Uint16Array, i1: Int8Array, u1: Uint8Array }[type], out = d[k] = new A(len), step = H.era[k] || 0;
+    for (let j = 0, q = p; j < m; j++) for (let i = 0, v = 0; i < n; i++, q++) { const z = wide ? u[q] | u[q + len] << 8 : u[q]; v += z & 1 ? -(z >> 1) - 1 : z >> 1; const at = o[i] * m + j; out[at] = step && j >= step ? v + out[at - step] : v; }
+    p += wide ? 2 * len : len;
+  }
+  return ready(d);
 }
 export const lat = (D, i) => D.lat[i] / 100, lon = (D, i) => D.lon[i] / 100;
 export const km = (D, a, b) => 12742 * Math.asin(Math.sqrt(Math.sin((lat(D, a) - lat(D, b)) * rad / 2) ** 2 + Math.cos(lat(D, a) * rad) * Math.cos(lat(D, b) * rad) * Math.sin((lon(D, a) - lon(D, b)) * rad / 2) ** 2));

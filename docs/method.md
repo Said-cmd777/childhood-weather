@@ -31,8 +31,8 @@ Several GB are streamed from public buckets and about 160 MB kept; no account ne
 
 ```bash
 cd pipeline && pip install -r requirements.txt && npm pack world-atlas@2.0.2 && tar xf world-atlas-2.0.2.tgz
-python3 grids.py coarse && python3 grids.py long && python3 grids.py fine && python3 cities.py && python3 build.py
+python3 grids.py coarse && python3 grids.py long && python3 grids.py fine && python3 cities.py && python3 build.py && python3 pack.py
 python3 land.py package/land-50m.json && python3 validate.py
 ```
 
-`node pipeline/check_path.mjs`, from the project root, runs the page's own matching code on 240 towns. `node pipeline/check_search.mjs` checks that common spellings find their town.
+`pack.py` writes `site/data.bin`, the same numbers in half the download, and `node pipeline/check_data.mjs` confirms they match. `node pipeline/check_path.mjs`, from the project root, runs the page's own matching code on 240 towns. `node pipeline/check_search.mjs` checks that common spellings find their town.

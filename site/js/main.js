@@ -1,5 +1,5 @@
 import { T } from './text.js';
-import { unpack, weather, mean, match, path, lat, lon, LAST, FIRST_BORN } from './climate.js';
+import { unpack, decode, weather, mean, match, path, lat, lon, LAST, FIRST_BORN } from './climate.js';
 import * as M from './map.js';
 import { landscape, moment } from './scene.js';
 import { drawing, HAND } from './crayon.js';
@@ -17,10 +17,11 @@ let D, K, home = -1, year = 1970, m = null, film = null, ms = 0, playing = false
 
 /* ---------- data ---------- */
 async function load() {
-  const land = fetch('land.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }), r = await fetch('data.json'); if (!r.ok) throw Error(r.status);
+  const small = 'DecompressionStream' in window, size = small ? 2.45e6 : 8.4e6; // phones too old to unzip get the plain file
+  const land = fetch('land.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }), r = await fetch(small ? 'data.bin' : 'data.json'); if (!r.ok) throw Error(r.status);
   const rd = r.body.getReader(), parts = []; let n = 0;
-  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; $('dawn').style.setProperty('--p', Math.min(1, n / 8.4e6)); }
-  const d = unpack(JSON.parse(await new Blob(parts).text())); M.setLand(await land);
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; $('dawn').style.setProperty('--p', Math.min(1, n / size)); }
+  const all = new Blob(parts), d = small ? decode(await new Response(all.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : unpack(JSON.parse(await all.text())); M.setLand(await land);
   d.my = Float32Array.from(d.lat, v => M.merc(v / 100)); K = index(d.towns); D = d;
 }
 const name = i => (rtl() && D.towns[i][1]) || D.towns[i][0];
@@ -28,8 +29,8 @@ const country = i => { const c = D.towns[i][3]; if (!c || /^X/.test(c) && c !== 
 const full = i => { const c = country(i); return c ? name(i) + (rtl() ? '، ' : ', ') + c : name(i); };
 
 /* ---------- the map ---------- */
-const inset = () => { const r = $('map').getBoundingClientRect(), p = $('say').getBoundingClientRect(), side = r.width > 820; return { w: r.width, h: r.height, pad: { l: side && !rtl() ? p.right - 20 : 0, r: side && rtl() ? r.width - p.left - 20 : 0, t: 0, b: 104 } }; };
-function target() { const { w, h, pad } = inset(), W = w - pad.l - pad.r; return world ? M.globe(W, h) : M.frame(film, W, h - pad.b - 60); }
+const inset = () => { const r = $('map').getBoundingClientRect(), p = $('say').getBoundingClientRect(), side = r.width > 820; return { w: r.width, h: r.height, pad: { l: side && !rtl() ? p.right - 20 : 0, r: side && rtl() ? r.width - p.left - 20 : 0, t: side ? 0 : $('than').getBoundingClientRect().bottom - r.top + 6, b: side ? 104 : 72 } }; };
+function target() { const { w, h, pad } = inset(), W = w - pad.l - pad.r; return world ? M.globe(W, h) : M.frame(film, W, h - pad.b - Math.max(60, pad.t)); }
 function paint(now = performance.now()) {
   if (!film) return; const c = $('map'), { w, h, pad } = inset(), q = Math.min(2, devicePixelRatio || 1); if (!w) return;
   if (c.width !== Math.round(w * q) || c.height !== Math.round(h * q)) { c.width = Math.round(w * q); c.height = Math.round(h * q); }
@@ -133,6 +134,7 @@ try { $('mem').value = localStorage.memory || ''; } catch {}
 $('mem').addEventListener('input', () => { try { localStorage.memory = $('mem').value; } catch {} });
 $('pick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; which = +b.id.slice(1); baseAt = 0; [...$('pick').children].forEach((c, i) => c.setAttribute('aria-pressed', i === which)); if (calm) season(performance.now()); });
 $('sea').addEventListener('click', e => { const i = [...$('sea').children].indexOf(e.target.closest('#sea>div')); if (i >= 0) { q0 = chosen = i; if (calm) season(performance.now()); } });
+$('scene').addEventListener('click', () => { if (!m) return; q0 = chosen = (Math.round(q0) + 1) % 4; if (calm) season(performance.now()); }); // tap the picture for the next season
 function season(now) {
   const c = $('scene'), r = c.getBoundingClientRect(), q = Math.min(2, devicePixelRatio || 1); if (m && r.width) {
     const W = Math.round(r.width * q), H = Math.round(r.height * q); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
@@ -159,6 +161,8 @@ $('copy').addEventListener('click', async () => { if (!m) return; const b = $('c
 let url = '', stop = null;
 const open = () => { play(false); $('msg').textContent = ''; for (const i of ['reel', 'img', 'vid', 'save', 'share', 'bar']) $(i).hidden = true; $('dlg').showModal(); };
 const fonts = () => Promise.all([document.fonts?.ready, document.fonts?.load(`${M.world.weight} 40px ${M.world.font}`, says().join(' ') + '0123456789' + t().today + t().goal), document.fonts?.load(`700 40px ${HAND}`, Object.values(card()).filter(s => typeof s === 'string').join(' ') + name(home) + name(m.best))]).catch(() => {});
+// phones can hand the picture or the video straight to another app
+const offer = file => { if (!navigator.canShare?.({ files: [file] })) return; $('share').hidden = false; $('share').onclick = () => navigator.share({ files: [file], text: says().join(' ') + ' ' + HOME + location.hash }).catch(() => {}); };
 $('card').addEventListener('click', () => $('pic').click());
 $('pic').addEventListener('click', async () => {
   if (!film) return; await fonts(); open(); const c = document.createElement('canvas'), W = 1200, H = 1500, map = 420, k = card(); c.width = W; c.height = H; const x = c.getContext('2d');
@@ -166,6 +170,7 @@ $('pic').addEventListener('click', async () => {
   x.save(); x.translate(0, H - map); x.beginPath(); x.rect(0, 0, W, map); x.clip(); M.draw(x, W, map, film, { cam: M.frame(film, W * .8, map), ms: film.total, S: 1.7, pad: { b: 44 }, name, rtl: rtl() }); x.restore();
   x.fillStyle = M.C.deep; x.fillRect(0, H - 48, W, 48); x.fillStyle = '#fff'; x.font = `600 24px ${M.FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'ltr'; x.fillText(k.url, W / 2, H - 23);
   $('img').src = c.toDataURL('image/png'); $('img').alt = [...says(), k.mem].join(' '); $('img').hidden = false; $('msg').textContent = t().savepic;
+  const b = await new Promise(ok => c.toBlob(ok, 'image/png')); if (b && $('dlg').open && !$('img').hidden) offer(new File([b], `childhood-weather-${year}.png`, { type: b.type }));
 });
 $('video').addEventListener('click', async () => {
   if (!film) return; await fonts(); open(); stop = new AbortController(); const s = stop.signal, c = $('reel'); c.hidden = $('bar').hidden = false; $('msg').textContent = t().recording;
@@ -173,14 +178,14 @@ $('video').addEventListener('click', async () => {
   try {
     const b = await record(c, film, card(), s); if (s.aborted) return; const file = new File([b], `childhood-weather-${year}.${b.type.includes('mp4') ? 'mp4' : 'webm'}`, { type: b.type }); URL.revokeObjectURL(url); url = URL.createObjectURL(b);
     c.hidden = $('bar').hidden = true; $('vid').src = url; $('vid').hidden = false; $('vid').play().catch(() => {}); $('save').href = url; $('save').download = file.name; $('save').hidden = false; $('msg').textContent = t().saved;
-    if (navigator.canShare?.({ files: [file] })) { $('share').hidden = false; $('share').onclick = () => navigator.share({ files: [file], text: says().join(' ') + ' ' + HOME }).catch(() => {}); }
+    offer(file);
   } catch (e) { if (!s.aborted) { console.warn(e); c.hidden = $('bar').hidden = true; $('msg').textContent = t().novideo; } }
 });
 $('dlg').addEventListener('close', () => { stop?.abort(); $('vid').pause(); });
 $('close').addEventListener('click', () => $('dlg').close());
 
 /* ---------- boy, girl, or neither ---------- */
-function wear() { document.documentElement.dataset.world = kid; M.dress(kid); for (const k of ['boy', 'girl']) $(k).setAttribute('aria-pressed', k === kid); }
+function wear() { document.documentElement.dataset.world = kid; M.dress(kid); document.querySelector('[name=theme-color]').content = M.C.sky; for (const k of ['boy', 'girl']) $(k).setAttribute('aria-pressed', k === kid); }
 function become(k, e) {
   kid = kid === k ? 'none' : k; try { localStorage.kid = kid; } catch {}
   const b = e.currentTarget.getBoundingClientRect(), s = document.documentElement.style; s.setProperty('--vx', b.left + b.width / 2 + 'px'); s.setProperty('--vy', b.top + b.height / 2 + 'px');

@@ -5,6 +5,8 @@
 <title>Where did my childhood weather go?</title>
 <meta name="claude:search" content="Animated map of childhood weather. Pick the town you grew up in and your birth year, and watch a sun carry that weather across the map, year by year, to the town that has it today. Includes a drawn landscape that runs through the seasons, five generations side by side, and a video to share. A backwards climate twin or climate analogue map in English, Arabic, French and Spanish. أين ذهب طقس طفولتي">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6cc3ee">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <meta name="description" content="Pick where and when you grew up. Watch your childhood weather leave town, and see where it lives today.">
 <meta property="og:title" content="Where did my childhood weather go?">
 <meta property="og:description" content="Pick where and when you grew up. Watch your childhood weather leave town, and see where it lives today.">
@@ -15,17 +17,24 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23ffd21f' stroke='%230c2a4d' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&family=Lalezar&family=Marhey:wght@600;700&family=Playpen+Sans+Arabic:wght@400;700&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/text.js">
+<link rel="modulepreload" href="js/climate.js">
+<link rel="modulepreload" href="js/map.js">
+<link rel="modulepreload" href="js/scene.js">
+<link rel="modulepreload" href="js/crayon.js">
+<link rel="modulepreload" href="js/worlds.js">
+<link rel="modulepreload" href="js/search.js">
+<link rel="modulepreload" href="js/film.js">
 </head>
 <body>
 <main>
 <section class="hero">
-  <canvas id="map" role="img"></canvas>
-  <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="say" id="say">
     <div class="top"><h1 data-t="title">Where did my childhood weather go?</h1><select id="lang" aria-label="Language"></select></div>
     <form id="form" autocomplete="off">
       <div class="box"><label for="town" data-t="grew">I grew up in</label>
-        <input class="f" id="town" role="combobox" aria-expanded="false" aria-controls="list" aria-autocomplete="list" spellcheck="false">
+        <input class="f" id="town" role="combobox" aria-expanded="false" aria-controls="list" aria-autocomplete="list" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="search">
         <ul id="list" role="listbox" hidden></ul></div>
       <div><label for="year" data-t="born">Born in</label><select class="f" id="year"></select></div>
       <div class="who" role="group">
@@ -36,11 +45,15 @@
     <div class="ans" aria-live="polite"><h2 id="head" data-t="wait">Finding your weather…</h2><p id="sub"></p></div>
     <div class="acts"><button class="btn" id="video" type="button" data-t="video"></button><button class="btn alt" id="pic" type="button" data-t="pic"></button><button class="lnk" id="copy" type="button" data-t="copy"></button></div>
   </div>
+  <div class="stage">
+  <canvas id="map" role="img"></canvas>
+  <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="dawn" id="dawn" aria-hidden="true"><i></i></div>
   <div class="clock" aria-hidden="true"><b id="now"></b><span id="than"></span></div>
   <button class="btn view" id="view" type="button"></button>
   <div class="line"><button id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M7 4l13 8-13 8z"/><path class="q" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
     <span id="t0"></span><input id="time" type="range" step=".05" dir="ltr"><span id="t1"></span></div>
+  </div>
 </section>
 <section class="win"><div class="in"><h3 data-t="win"></h3><p id="felt"></p><p data-t="winsub"></p><div class="pick" id="pick"></div></div>
   <div class="view2"><canvas id="scene" role="img"></canvas><div class="tag" aria-hidden="true"><b id="sname"></b><span id="stemp" dir="ltr"></span></div></div>

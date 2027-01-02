@@ -1,4 +1,4 @@
-"""Step 3. Weather of every town now (2016-2025) and in thirteen childhood decades from 1950 -> ../site/data.json. Needs numpy, numcodecs."""
+"""Step 3. Weather of every town now (2016-2025) and in thirteen childhood decades from 1950 -> ../site/data.json. Then run pack.py. Needs numpy, numcodecs."""
 import base64, json, os, urllib.request
 import numpy as np
 from grids import raw, get_codec, LONG, OVERLAP
