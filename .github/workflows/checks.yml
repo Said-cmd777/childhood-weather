@@ -1,0 +1,17 @@
+# The same checks as in CONTRIBUTING.md, on every pull request and push to main.
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: for f in site/js/*.js; do node --check "$f"; done
+      - run: node pipeline/check_text.mjs
+      - run: node pipeline/check_search.mjs
+      - run: node pipeline/check_path.mjs

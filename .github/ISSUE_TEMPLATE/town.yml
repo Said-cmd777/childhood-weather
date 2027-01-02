@@ -1,0 +1,23 @@
+name: My town · مدينتي
+description: Does the answer feel right for where you grew up? · هل تبدو النتيجة منطقية لمدينتك؟
+title: "Town: "
+body:
+  - type: input
+    id: link
+    attributes:
+      label: Link to your result · رابط نتيجتك
+      description: Copy the address of the page after choosing your town and year. · انسخ عنوان الصفحة بعد اختيار البلدة والسنة.
+      placeholder: https://said-cmd777.github.io/childhood-weather/#baghdad-iq-1970
+    validations:
+      required: true
+  - type: dropdown
+    id: feels
+    attributes:
+      label: Does it feel right? · هل تبدو منطقية؟
+      options: ["Yes · نعم", "Roughly · تقريباً", "No · لا", "My town is missing · بلدتي غير موجودة"]
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What do you remember, or what looks wrong? · ماذا تتذكر، أو ما الخطأ؟
